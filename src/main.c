@@ -218,8 +218,8 @@ int main(int argc,char **argv) {
         if(input.pad_rb&&!rb_before)renderer_set_scale(&renderer,renderer.ss==2?1:2);
         rb_before=input.pad_rb;
         if(guide_menu) {
-            if(input.pad_a||input.pad_b||input.pad_guide)guide_menu=false;
-            else if(input.pad_x)platform_reboot();
+            if(input.pad_a||input.pad_guide)guide_menu=false;
+            else if(input.pad_b||input.pad_x)platform_reboot(); /* B: volta ao inicio do Xbox */
             else if(input.pad_y)platform_power_off();
         } else if(input.pad_guide)guide_menu=true;
         else game_update(&game,&input,dt);
@@ -229,11 +229,12 @@ int main(int argc,char **argv) {
         game_render(&renderer,&game);
 #ifdef SETE_XENON
         if(guide_menu) {
-            renderer_rect(&renderer,60,60,200,80,0x00000000u);
-            renderer_text_center(&renderer,70,"MENU",0x00FFFFFFu,2);
-            renderer_text_center(&renderer,96,"A - CONTINUAR",0x00FFFFFFu,1);
-            renderer_text_center(&renderer,110,"X - REINICIAR CONSOLE",0x00FFFFFFu,1);
-            renderer_text_center(&renderer,124,"Y - DESLIGAR",0x00FFFFFFu,1);
+            renderer_rect(&renderer,60,52,200,100,0x00000000u);
+            renderer_text_center(&renderer,62,"MENU",0x00FFFFFFu,2);
+            renderer_text_center(&renderer,88,"A - CONTINUAR",0x00FFFFFFu,1);
+            renderer_text_center(&renderer,102,"B - INICIO DO XBOX",0x00FFFFFFu,1);
+            renderer_text_center(&renderer,116,"X - REINICIAR CONSOLE",0x00FFFFFFu,1);
+            renderer_text_center(&renderer,130,"Y - DESLIGAR",0x00FFFFFFu,1);
         }
         if(!platform_has_pad())renderer_text(&renderer,70,2,"SEM CONTROLE - LIGUE E APERTE UM BOTAO",0x00FF5050u,1);
 #endif
