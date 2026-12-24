@@ -9,7 +9,11 @@
 static void print_help(const char *exe) {
     printf("TURNO DA CINZA\n\nUso: %s [opcao]\n", exe);
     printf("  --self-test          testa a progressao narrativa\n");
-    printf("  --snapshot ARQ       imagem PPM da cena atual\n    --snapshot-map ARQ  imagem PPM do mapa durante o jogo\n    --snapshot-cabin ARQ imagem PPM da primeira pessoa na cabana\n    --snapshot-tower ARQ imagem PPM da primeira pessoa na torre\n");
+    printf("  --snapshot ARQ             imagem PPM da cena atual\n");
+    printf("  --snapshot-map ARQ         imagem PPM do mapa durante o jogo\n");
+    printf("  --snapshot-cabin ARQ       imagem PPM do interior da cabana\n");
+    printf("  --snapshot-cabin-outside ARQ imagem PPM do exterior da cabana\n");
+    printf("  --snapshot-tower ARQ       imagem PPM da primeira pessoa na torre\n");
 #ifndef SETE_XENON
     printf("  --audio ARQ          WAV com todos os efeitos de som (para conferir)\n");
     printf("  --bench N            tempo medio de N quadros (renderizacao)\n");
@@ -24,8 +28,9 @@ static bool make_snapshot(const char *path, int mode) {
     game_init(&g); game_start(&g);
     g.elapsed = 18.0f; g.px = 0.0f; g.py = 1.66f; g.pz = -2.0f; g.yaw = 0.0f;
     if (mode == 1) g.map_open = true;
-    if (mode == 2) { g.inside=true; g.px=5.5f; g.py=1.62f; g.pz=21.2f; g.yaw=0.0f; }
+    if (mode == 2) { g.inside=true; g.px=6.45f; g.py=1.62f; g.pz=20.62f; g.yaw=-0.42f; }
     if (mode == 3) { g.on_tower=true; g.px=0.0f; g.py=7.5f; g.pz=35.6f; g.yaw=PI_F; }
+    if (mode == 4) { g.px=5.5f; g.py=1.66f; g.pz=15.5f; g.yaw=0.24f; g.pitch=0.0f; }
     game_render(&r, &g);
     renderer_flush(&r);
     bool ok = renderer_write_ppm(&r, path);
@@ -112,8 +117,10 @@ int main(int argc, char **argv) {
         printf("Snapshot: %s (%s)\n", path, ok ? "OK" : "FALHOU");
         return ok ? 0 : 1;
     }
-    if (argc > 1 && (strcmp(argv[1], "--snapshot-map") == 0 || strcmp(argv[1], "--snapshot-cabin") == 0 || strcmp(argv[1], "--snapshot-tower") == 0)) {
-        int mode = strcmp(argv[1], "--snapshot-map") == 0 ? 1 : (strcmp(argv[1], "--snapshot-cabin") == 0 ? 2 : 3);
+    if (argc > 1 && (strcmp(argv[1], "--snapshot-map") == 0 || strcmp(argv[1], "--snapshot-cabin") == 0 || strcmp(argv[1], "--snapshot-tower") == 0 || strcmp(argv[1], "--snapshot-cabin-outside") == 0)) {
+        int mode = strcmp(argv[1], "--snapshot-map") == 0 ? 1 :
+                   (strcmp(argv[1], "--snapshot-cabin") == 0 ? 2 :
+                   (strcmp(argv[1], "--snapshot-tower") == 0 ? 3 : 4));
         const char *path = argc > 2 ? argv[2] : "preview.ppm";
         bool ok = make_snapshot(path, mode);
         printf("Snapshot: %s (%s)\n", path, ok ? "OK" : "FALHOU");
@@ -181,12 +188,8 @@ int main(int argc, char **argv) {
 #ifdef SETE_XENON
         if (guide_menu) {
             renderer_rect(&renderer, 40, 56, 240, 84, 0x000000);
-            renderer_text_center(&renderer, 64, "MENU DO CONSOLE", 0xffffff, 1);
-            renderer_text_center(&renderer, 84, "A - CONTINUAR", 0xffffff, 1);
-            renderer_text_center(&renderer, 100, "X - IR PARA O INICIO DO XBOX", 0xffffff, 1);
-            renderer_text_center(&renderer, 116, "Y - DESLIGAR", 0xffffff, 1);
+            /* System overlay stays visual-only to respect the no-text rule. */
         }
-        if (!platform_has_pad()) renderer_text(&renderer, 40, 192, "SEM CONTROLE - APERTE UM BOTAO", 0xff5050, 1);
 #endif
         renderer_flush(&renderer);
         platform_present(&platform, renderer.pixels, renderer.pw, renderer.ph);

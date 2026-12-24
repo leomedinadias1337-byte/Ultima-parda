@@ -1,6 +1,6 @@
 # TURNO DA CINZA
 
-Aventura original de terror psicologico em primeira pessoa, escrita em C99 e preparada sobre o renderizador 3D por software do projeto recebido. A direcao de arte busca uma floresta remota, um posto de observacao, luzes isoladas, composicao cinematografica e interferencia analogica VHS. A historia, os personagens, os locais e os acontecimentos sao originais.
+Aventura original de terror psicologico em primeira pessoa, escrita em C99 e preparada sobre o renderizador 3D por software do projeto recebido. A direcao de arte busca uma floresta remota, um posto de observacao, luzes isoladas e composicao cinematografica. A apresentacao evita HUD textual durante a exploracao: texto aparece apenas no menu inicial e no mapa. A historia, os personagens, os locais e os acontecimentos sao originais.
 
 ## Experiencia
 
@@ -19,11 +19,13 @@ O jogador chega a Reserva de Pedra Fria para cobrir um turno noturno. Uma caminh
 | Acao | Teclado / mouse | Xbox 360 |
 |---|---|---|
 | Andar | W A S D | Analogico esquerdo |
-| Olhar | Mouse / setas esquerda e direita (J/M: vertical) | Analogico direito |
+| Olhar | Mouse / setas esquerda e direita (J: vertical) | Analogico direito |
 | Interagir | E / Enter | A |
 | Lanterna | F | X |
 | Correr | Shift | LB |
-| Pausar / voltar | Esc / Q | Start / B |
+| Abrir / fechar mapa | M | Y |
+| Fechar mapa | B | B |
+| Pausar / voltar | Esc / Q | Start |
 | Recentralizar olhar | R | — |
 
 ## Arquitetura
@@ -32,7 +34,7 @@ O jogador chega a Reserva de Pedra Fria para cobrir um turno noturno. Uma caminh
 - `src/engine/engine.h`: tipos e API compartilhada.
 - `src/engine/game.c`: movimentacao, estados, interacoes e progressao narrativa.
 - `src/engine/world.c`: floresta, estrada, veiculo, cabana, gerador, torre e objetos 3D procedurais.
-- `src/engine/renderer.c`: rasterizador por software existente, com profundidade, iluminacao e efeitos de tela.
+- `src/engine/renderer.c`: rasterizador por software, profundidade, iluminacao pontual e spot.
 - `src/engine/audio.c`: efeitos sintetizados em memoria, incluindo vento, radio e passos.
 - `src/platform/platform_x11.c`: entrada/saida desktop X11.
 - `src/platform/platform_xenon.c`: entrada e framebuffer Xbox 360 via LibXenon.
@@ -46,6 +48,9 @@ make
 ./build/turno_cinza
 make test
 make snapshot
+./build/turno_cinza --snapshot-cabin-outside build/cabana_exterior.ppm
+./build/turno_cinza --snapshot-cabin build/cabana_interior.ppm
+./build/turno_cinza --snapshot-map build/mapa.ppm
 ```
 
 Xbox 360 com ambiente LibXenon:
@@ -67,4 +72,4 @@ O projeto foi preparado para essa compilacao, mas **nao foi compilado nem execut
 
 ## Mapa e HUD
 
-Durante a exploração em primeira pessoa não há HUD textual fixo. Use **M** no teclado ou **Y** no controle para abrir/fechar o mapa e consultar o destino atual. Enquanto o mapa estiver aberto, o movimento e a interação ficam suspensos.
+Durante a exploração, interação, pausa e encerramento não são desenhados textos, objetivos, dicas ou legendas. As únicas exceções são o menu inicial e a tela **MAPA**. Use **M** no teclado ou **Y** no controle para abrir o mapa; feche com **M** ou **B** (no controle, **B**). O mapa exibe a estrada, cabana, torre e a posição atual do jogador. O mundo e seus temporizadores ficam congelados enquanto o mapa estiver aberto.

@@ -101,6 +101,7 @@ static void utility_poles(Renderer *r) {
     for(int i=0;i<5;i++) {
         float z=1.0f+i*9.2f;
         float x=(i&1)?-4.4f:4.4f;
+        if(i==2) continue; /* Keep the service cabin facade unobstructed. */
         beam(r,V(x,0,z),V(x,5.6f,z),0.09f,0x342b22);
         beam(r,V(x-0.8f,5.2f,z),V(x+0.8f,5.2f,z),0.055f,0x4b4030);
         beam(r,V(x-0.65f,5.15f,z),V(x-0.65f,5.38f,z),0.03f,0x272725);
@@ -133,21 +134,88 @@ static void truck(Renderer *r,float t) {
 }
 
 static void cabin_exterior(Renderer *r,const Game *g) {
+    const float left=3.72f, right=7.28f, front=19.78f, back=24.28f;
+    const uint32_t wood_a=0x4a3828, wood_b=0x55402d, wood_c=0x604832;
     (void)g;
-    /* A compact timber service cabin, with an open doorway on its south face. */
-    box(r,3.72f,1.35f,22.0f,0.28f,2.7f,4.0f,0x3a3028);
-    box(r,7.28f,1.35f,22.0f,0.28f,2.7f,4.0f,0x3a3028);
-    box(r,5.5f,1.35f,24.0f,3.8f,2.7f,0.28f,0x3d3329);
-    box(r,4.62f,1.25f,20.0f,1.95f,2.45f,0.24f,0x4a3a2d);
-    box(r,6.42f,1.25f,20.0f,1.16f,2.45f,0.24f,0x4a3a2d);
-    box(r,5.5f,2.56f,20.0f,1.2f,0.34f,0.25f,0x4b392b);
-    /* Roof and projecting awning. */
-    renderer_quad(r,V(3.35f,2.75f,19.65f),V(7.65f,2.75f,19.65f),V(7.55f,3.7f,24.4f),V(3.45f,3.7f,24.4f),0x282b29);
-    box(r,5.5f,2.74f,19.82f,4.3f,0.12f,0.5f,0x292c29);
-    /* Warm side window. */
-    box(r,7.435f,1.72f,22.25f,0.035f,0.82f,1.1f,0x9c865e);
-    if(!g->inside) renderer_light(r,V(7.0f,2.1f,22.25f),0.75f,0.48f,0.20f,0.42f);
-    renderer_shadow(r,5.5f,22.0f,2.5f,2.7f,0.5f);
+
+    /* Main timber shell. The front opening is deliberately wide enough for entry. */
+    box(r,left,1.36f,22.02f,0.22f,2.72f,4.52f,0x453527);
+    /* Right wall is split around the actual window opening. */
+    box(r,right,1.36f,20.58f,0.22f,2.72f,1.60f,0x453527);
+    box(r,right,1.36f,23.56f,0.22f,2.72f,1.44f,0x453527);
+    box(r,right,0.64f,22.18f,0.22f,1.28f,1.25f,0x453527);
+    box(r,right,2.50f,22.18f,0.22f,0.44f,1.25f,0x453527);
+    box(r,5.50f,1.36f,back,3.78f,2.72f,0.22f,0x4a3929);
+    box(r,4.18f,1.36f,front,0.92f,2.72f,0.22f,0x4a3929);
+    box(r,6.82f,1.36f,front,0.92f,2.72f,0.22f,0x4a3929);
+
+    /* Corner posts, door jambs and horizontal structural beams. */
+    for(int ix=0;ix<2;ix++) for(int iz=0;iz<2;iz++)
+        box(r,ix?right:left,1.42f,iz?back:front,0.22f,2.88f,0.22f,0x76553a);
+    box(r,4.72f,1.42f,front,0.16f,2.82f,0.16f,0x78583b);
+    box(r,6.28f,1.42f,front,0.16f,2.82f,0.16f,0x78583b);
+    box(r,5.50f,2.66f,front,1.68f,0.18f,0.20f,0x78583b);
+    box(r,5.50f,0.18f,front,1.68f,0.18f,0.20f,0x382b21);
+
+    /* Weathered horizontal planks: small tone changes break the flat wall look. */
+    for(int i=0;i<9;i++) {
+        float y=0.30f+i*0.285f;
+        uint32_t c=(i%3==0)?wood_c:((i&1)?wood_a:wood_b);
+        box(r,left-0.12f,y,22.02f,0.055f,0.205f,4.36f,c);
+        if(y<1.18f || y>2.42f) {
+            box(r,right+0.12f,y,22.02f,0.055f,0.205f,4.36f,c);
+        } else {
+            box(r,right+0.12f,y,20.58f,0.055f,0.205f,1.52f,c);
+            box(r,right+0.12f,y,23.56f,0.055f,0.205f,1.36f,c);
+        }
+        box(r,5.50f,y,back+0.12f,3.58f,0.205f,0.055f,c);
+        box(r,4.18f,y,front-0.12f,0.82f,0.205f,0.055f,c);
+        box(r,6.82f,y,front-0.12f,0.82f,0.205f,0.055f,c);
+    }
+    /* Exposed end-grain trim and sill beams. */
+    box(r,5.50f,0.16f,22.02f,3.72f,0.18f,4.40f,0x30271f);
+    box(r,5.50f,2.73f,22.02f,3.82f,0.18f,4.54f,0x382b22);
+
+    /* Pitched two-slope roof with visible ridge and rafters. */
+    renderer_quad(r,V(3.40f,2.83f,19.45f),V(7.60f,2.83f,19.45f),
+                  V(7.60f,3.72f,22.02f),V(3.40f,3.72f,22.02f),0x302c25);
+    renderer_quad(r,V(3.40f,3.72f,22.02f),V(7.60f,3.72f,22.02f),
+                  V(7.60f,2.83f,24.58f),V(3.40f,2.83f,24.58f),0x292923);
+    beam(r,V(3.36f,2.82f,19.45f),V(3.36f,3.70f,22.02f),0.075f,0x614a32);
+    beam(r,V(7.64f,2.82f,19.45f),V(7.64f,3.70f,22.02f),0.075f,0x614a32);
+    beam(r,V(3.36f,3.70f,22.02f),V(7.64f,3.70f,22.02f),0.085f,0x6c5134);
+    beam(r,V(3.36f,2.82f,24.58f),V(3.36f,3.70f,22.02f),0.075f,0x59442f);
+    beam(r,V(7.64f,2.82f,24.58f),V(7.64f,3.70f,22.02f),0.075f,0x59442f);
+    for(int i=0;i<6;i++) {
+        float x=3.65f+i*0.74f;
+        beam(r,V(x,2.87f,19.55f),V(x,3.69f,22.02f),0.045f,0x58432f);
+        beam(r,V(x,3.69f,22.02f),V(x,2.87f,24.48f),0.045f,0x58432f);
+    }
+    /* Gable ends close the roof volume without blocking the doorway. */
+    renderer_triangle(r,V(3.84f,2.74f,19.66f),V(7.16f,2.74f,19.66f),V(5.50f,3.60f,19.66f),0x493727);
+    renderer_triangle(r,V(3.84f,2.74f,24.16f),V(5.50f,3.60f,24.16f),V(7.16f,2.74f,24.16f),0x493727);
+
+    /* The door is hinged open outward; the entrance stays physically clear. */
+    renderer_quad(r,V(6.20f,0.12f,19.78f),V(6.20f,2.52f,19.78f),
+                  V(6.14f,2.52f,18.88f),V(6.14f,0.12f,18.88f),0x59432f);
+    for(int i=0;i<5;i++) {
+        float y=0.34f+i*0.42f;
+        beam(r,V(6.19f,y,19.72f),V(6.15f,y,18.94f),0.022f,(i&1)?0x765638:0x4b3828);
+    }
+    box(r,6.25f,0.55f,19.77f,0.045f,0.20f,0.07f,0x8b8068);
+    box(r,6.25f,2.18f,19.77f,0.045f,0.20f,0.07f,0x8b8068);
+    renderer_ellipsoid(r,V(6.13f,1.25f,19.18f),V(0.055f,0.055f,0.055f),0xb69a63);
+
+    /* Side window with a timber frame, crossbars and cold dark glass. */
+    box(r,right,1.78f,22.18f,0.035f,0.92f,1.20f,0x1c2b2b);
+    beam(r,V(right+0.20f,1.28f,21.52f),V(right+0.20f,2.28f,21.52f),0.055f,0x856443);
+    beam(r,V(right+0.20f,1.28f,22.84f),V(right+0.20f,2.28f,22.84f),0.055f,0x856443);
+    beam(r,V(right+0.20f,1.28f,21.52f),V(right+0.20f,1.28f,22.84f),0.055f,0x856443);
+    beam(r,V(right+0.20f,2.28f,21.52f),V(right+0.20f,2.28f,22.84f),0.055f,0x856443);
+    beam(r,V(right+0.22f,1.28f,22.18f),V(right+0.22f,2.28f,22.18f),0.025f,0x775a3d);
+    beam(r,V(right+0.22f,1.78f,21.52f),V(right+0.22f,1.78f,22.84f),0.025f,0x775a3d);
+    if(!g->inside) renderer_light(r,V(7.65f,1.95f,22.18f),0.38f,0.25f,0.12f,0.85f);
+    renderer_shadow(r,5.50f,22.02f,2.55f,2.65f,0.52f);
 }
 
 static void generator(Renderer *r,const Game *g) {
@@ -221,41 +289,88 @@ static void distant_hills(Renderer *r) {
 }
 
 static void cabin_interior(Renderer *r,const Game *g) {
-    uint32_t wood=0x514435, dark=0x302b25;
-    renderer_quad(r,V(3.65f,0.02f,19.8f),V(7.35f,0.02f,19.8f),V(7.35f,0.02f,24.3f),V(3.65f,0.02f,24.3f),0x36332b);
-    box(r,3.62f,1.45f,22.05f,0.18f,2.9f,4.55f,wood);
-    box(r,7.38f,1.45f,22.05f,0.18f,2.9f,4.55f,wood);
-    box(r,5.5f,1.45f,24.32f,3.75f,2.9f,0.18f,wood);
-    box(r,4.62f,1.45f,19.78f,1.92f,2.9f,0.18f,wood);
-    box(r,6.40f,1.45f,19.78f,1.25f,2.9f,0.18f,wood);
-    box(r,5.5f,2.93f,22.05f,3.75f,0.15f,4.55f,dark);
-    /* Ceiling joists and rough plank rhythm. */
-    for(int i=0;i<5;i++) box(r,3.9f+i*0.78f,2.83f,22.05f,0.055f,0.08f,4.35f,0x766044);
-    /* Cluttered service desk. */
-    box(r,5.52f,0.94f,23.15f,2.55f,0.16f,0.86f,0x493a2b);
-    for(int side=-1;side<=1;side+=2) box(r,5.52f+side*1.08f,0.49f,23.15f,0.12f,0.84f,0.72f,0x332b24);
-    /* Radio set and the warm CRT monitor. */
-    box(r,5.10f,1.36f,23.04f,0.82f,0.48f,0.52f,0x282d2c);
-    box(r,5.10f,1.42f,22.76f,0.62f,0.22f,0.025f,g->radio_read?0x6f806d:0x68715f);
-    for(int i=0;i<4;i++) renderer_ellipsoid(r,V(4.86f+i*0.16f,1.40f,22.72f),V(0.035f,0.035f,0.025f),0xb1a77c);
-    box(r,6.10f,1.55f,23.10f,0.78f,0.68f,0.58f,0x272b2d);
-    box(r,6.10f,1.58f,22.80f,0.61f,0.44f,0.025f,0x9c9c83);
-    box(r,6.10f,1.12f,23.03f,0.86f,0.07f,0.68f,0x4b514e);
-    /* Map, folders, mug and desk lamp. */
-    box(r,4.35f,1.035f,23.12f,0.52f,0.025f,0.50f,0xb7ad8a);
-    for(int i=0;i<3;i++) box(r,4.25f+i*0.08f,1.07f,23.0f,0.013f,0.008f,0.30f,0x766d58);
-    renderer_cylinder(r,V(6.95f,1.04f,23.08f),V(6.95f,1.25f,23.08f),0.10f,0.10f,0x6c5540,8);
-    renderer_cylinder(r,V(6.95f,1.25f,23.08f),V(6.95f,1.28f,23.08f),0.085f,0.085f,0x211b16,8);
-    beam(r,V(4.05f,1.03f,22.65f),V(4.05f,1.86f,22.65f),0.025f,0x55564b);
-    renderer_ellipsoid(r,V(4.05f,1.88f,22.65f),V(0.18f,0.09f,0.18f),0xbba477);
-    renderer_light(r,V(4.1f,1.9f,22.7f),0.65f,0.48f,0.27f,0.38f);
-    renderer_light(r,V(6.1f,1.8f,22.75f),0.28f,0.35f,0.30f,0.28f);
-    /* Window facing the forest, with a faint cold reflection. */
-    box(r,5.5f,1.85f,24.205f,1.8f,1.15f,0.035f,0x1c2b2f);
-    beam(r,V(4.62f,1.86f,24.16f),V(6.38f,1.86f,24.16f),0.035f,0x6d5941);
-    beam(r,V(5.5f,1.28f,24.16f),V(5.5f,2.42f,24.16f),0.035f,0x6d5941);
-    /* Door handle. */
-    renderer_ellipsoid(r,V(6.90f,1.25f,19.66f),V(0.045f,0.045f,0.045f),0xb69a63);
+    static const uint32_t boards[6]={0x594632,0x614b36,0x51402e,0x6a5239,0x58432f,0x644b32};
+    /* Floor and visible inner wall faces. All furniture stays inside the wall plane. */
+    renderer_quad(r,V(3.86f,0.035f,19.92f),V(7.14f,0.035f,19.92f),
+                  V(7.14f,0.035f,24.10f),V(3.86f,0.035f,24.10f),0x3b3328);
+    box(r,3.82f,1.40f,22.02f,0.075f,2.72f,4.18f,0x493929);
+    /* Matching inner-side window cutout; no pane or frame pierces the wall. */
+    box(r,7.18f,1.40f,20.58f,0.075f,2.72f,1.44f,0x493929);
+    box(r,7.18f,1.40f,23.58f,0.075f,2.72f,1.04f,0x493929);
+    box(r,7.18f,0.64f,22.18f,0.075f,1.24f,1.20f,0x493929);
+    box(r,7.18f,2.50f,22.18f,0.075f,0.44f,1.20f,0x493929);
+    box(r,5.50f,1.40f,24.14f,3.28f,2.72f,0.075f,0x493929);
+    box(r,4.18f,1.40f,19.88f,0.82f,2.72f,0.075f,0x493929);
+    box(r,6.82f,1.40f,19.88f,0.82f,2.72f,0.075f,0x493929);
+
+    /* Interior wall boards, joists and corner timbers. */
+    for(int i=0;i<8;i++) {
+        float y=0.28f+i*0.32f;
+        uint32_t c=boards[i%6];
+        box(r,3.765f,y,22.02f,0.035f,0.23f,4.02f,c);
+        if(y<1.18f || y>2.42f) {
+            box(r,7.235f,y,22.02f,0.035f,0.23f,4.02f,c);
+        } else {
+            box(r,7.235f,y,20.58f,0.035f,0.23f,1.42f,c);
+            box(r,7.235f,y,23.58f,0.035f,0.23f,1.02f,c);
+        }
+        box(r,5.50f,y,24.085f,3.12f,0.23f,0.035f,boards[(i+2)%6]);
+        box(r,4.18f,y,19.935f,0.78f,0.23f,0.035f,boards[(i+1)%6]);
+        box(r,6.82f,y,19.935f,0.78f,0.23f,0.035f,boards[(i+3)%6]);
+    }
+    for(int ix=0;ix<2;ix++) for(int iz=0;iz<2;iz++)
+        box(r,ix?7.04f:3.96f,1.42f,iz?23.92f:20.10f,0.14f,2.76f,0.14f,0x76583a);
+    box(r,5.50f,2.77f,22.02f,3.12f,0.12f,4.10f,0x302921);
+    for(int i=0;i<5;i++)
+        beam(r,V(4.05f+i*0.72f,2.68f,20.08f),V(4.05f+i*0.72f,2.68f,23.96f),0.045f,0x76583a);
+
+    /* Open front doorway, door stop and inner hinge plates. */
+    box(r,4.72f,1.42f,19.90f,0.10f,2.76f,0.10f,0x7a5b3b);
+    box(r,6.28f,1.42f,19.90f,0.10f,2.76f,0.10f,0x7a5b3b);
+    box(r,5.50f,2.78f,19.90f,1.62f,0.12f,0.10f,0x765638);
+
+    /* Side window from the inside, inset rather than protruding through the wall. */
+    box(r,7.125f,1.78f,22.18f,0.025f,0.82f,1.12f,0x142126);
+    beam(r,V(7.10f,1.31f,21.58f),V(7.10f,2.25f,21.58f),0.035f,0x806142);
+    beam(r,V(7.10f,1.31f,22.78f),V(7.10f,2.25f,22.78f),0.035f,0x806142);
+    beam(r,V(7.10f,1.31f,21.58f),V(7.10f,1.31f,22.78f),0.035f,0x806142);
+    beam(r,V(7.10f,2.25f,21.58f),V(7.10f,2.25f,22.78f),0.035f,0x806142);
+
+    /* Work table: top at y=1.02, four legs end on the floor. */
+    box(r,5.48f,0.99f,23.08f,1.88f,0.13f,0.78f,0x60472f);
+    for(int ix=-1;ix<=1;ix+=2) for(int iz=-1;iz<=1;iz+=2)
+        box(r,5.48f+ix*0.78f,0.50f,23.08f+iz*0.29f,0.09f,0.90f,0.09f,0x443324);
+    box(r,5.48f,0.55f,23.08f,1.58f,0.09f,0.58f,0x4e3a29);
+
+    /* Chair sits beside the table, clear of the doorway, wall and table legs. */
+    box(r,4.50f,0.57f,22.35f,0.62f,0.13f,0.60f,0x59412c);
+    for(int ix=-1;ix<=1;ix+=2) for(int iz=-1;iz<=1;iz+=2)
+        box(r,4.50f+ix*0.23f,0.30f,22.35f+iz*0.23f,0.07f,0.54f,0.07f,0x3e2f23);
+    box(r,4.50f,1.04f,22.08f,0.62f,0.88f,0.12f,0x59412c);
+    beam(r,V(4.22f,0.98f,22.11f),V(4.22f,0.68f,22.11f),0.035f,0x443324);
+    beam(r,V(4.78f,0.98f,22.11f),V(4.78f,0.68f,22.11f),0.035f,0x443324);
+
+    /* Radio firmly on the tabletop; controls face the player. */
+    box(r,5.08f,1.27f,22.82f,0.72f,0.40f,0.42f,0x242b29);
+    box(r,5.08f,1.29f,22.595f,0.54f,0.19f,0.025f,g->radio_read?0x71836b:0x56665e);
+    for(int i=0;i<4;i++)
+        renderer_ellipsoid(r,V(4.88f+i*0.13f,1.28f,22.565f),V(0.025f,0.025f,0.018f),0xb7a16d);
+    beam(r,V(5.30f,1.47f,22.78f),V(5.37f,1.70f,22.78f),0.012f,0x8a8b7c);
+
+    /* Oil lamp on the opposite side of the table, with a restrained warm pool. */
+    renderer_cylinder(r,V(6.12f,1.07f,23.08f),V(6.12f,1.16f,23.08f),0.13f,0.13f,0x73563a,8);
+    renderer_cylinder(r,V(6.12f,1.15f,23.08f),V(6.12f,1.51f,23.08f),0.025f,0.025f,0x806b4c,6);
+    renderer_cylinder(r,V(6.12f,1.50f,23.08f),V(6.12f,1.70f,23.08f),0.15f,0.045f,0x9a8050,8);
+    r->material=MAT_GLOW;
+    renderer_ellipsoid(r,V(6.12f,1.60f,23.08f),V(0.055f,0.085f,0.055f),0xe5b866);
+    r->material=MAT_MATTE;
+    renderer_light(r,V(6.12f,1.66f,23.08f),0.95f,0.60f,0.30f,0.78f);
+
+    /* Practical wall shelf and paper/map props, all kept below ceiling height. */
+    box(r,6.25f,2.05f,23.93f,1.15f,0.10f,0.16f,0x62492f);
+    box(r,6.25f,2.32f,23.93f,0.92f,0.40f,0.12f,0x4a3928);
+    box(r,5.48f,1.07f,23.02f,0.72f,0.018f,0.48f,0xb5a77e);
+    renderer_shadow(r,5.48f,23.08f,1.08f,0.60f,0.42f);
 }
 
 static void tower_interior(Renderer *r,const Game *g) {
@@ -342,10 +457,12 @@ void world_render(Renderer *r,const Game *g) {
     }
 
     /* Moon fill, flashlight, warm windows and optional tower beacon. */
-    renderer_light(r,V(-7.0f,15.0f,28.0f),1.15f,1.20f,1.28f,0.006f);
+    renderer_light(r,V(-7.0f,15.0f,28.0f),0.55f,0.62f,0.72f,0.012f);
     if(g->scene==SCENE_PLAY && g->flashlight) {
-        float fx=sinf(g->yaw),fz=cosf(g->yaw);
-        renderer_light(r,V(g->px+fx*0.45f,g->py-0.10f,g->pz+fz*0.45f),6.4f,6.0f,5.4f,0.1800f);
+        float cp=cosf(g->pitch), sp=sinf(g->pitch);
+        float fx=sinf(g->yaw)*cp, fy=sp, fz=cosf(g->yaw)*cp;
+        renderer_spot(r,V(g->px+fx*0.38f,g->py-0.08f+fy*0.38f,g->pz+fz*0.38f),
+                      V(fx,fy,fz),8.2f,7.2f,5.9f,0.48f,0.994f,0.975f);
     }
     if(g->scare_flash>0.0f) renderer_light(r,V(g->px,g->py,g->pz+1.0f),0.30f,0.02f,0.015f,0.45f);
     r->damage=0.0f;

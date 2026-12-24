@@ -12,6 +12,15 @@
 #define NEAR_Z 0.18f
 #define MAX_TRIS 24000
 #define LUT_SIZE 1024
+/* Perfis: normal (padrao) e SETE_FAST (extremo: blocos 8x8 e sem oclusao por raio). */
+#ifdef SETE_FAST
+#define BLOCK_SHIFT 3
+#define RT_ON 0
+#else
+#define BLOCK_SHIFT 2
+#define RT_ON 1
+#endif
+
 
 typedef struct { float x[3], y[3], iz[3]; Vec3 n[3]; int minx, maxx, miny, maxy, mat; uint32_t color; } ScreenTri;
 typedef struct { Vec3 p, n; } Vert;
@@ -21,7 +30,7 @@ static Renderer *job_r;
 static bool pending;
 static float cy_, sy_, cp_, sp_;
 static unsigned char tone[LUT_SIZE];
-static Vec3 lcam[MAX_LIGHTS], occ[32];
+static Vec3 lcam[MAX_LIGHTS], lcam_dir[MAX_LIGHTS], occ[32];
 static float occr[32], occinv[32];
 static bool has_sel;
 static int sx0, sy0, sx1, sy1;   /* caixa do que esta selecionado */
@@ -47,6 +56,13 @@ static inline float rsqrt_(float x) {
 }
 static float snorm[256];
 
+static void build_vignette(Renderer *r) {
+    for (int y = 0; y < r->ph; y++) for (int x = 0; x < r->pw; x++) {
+        float vx = (float)x/r->pw - 0.5f, vy = (float)y/r->ph - 0.5f, q = vx*vx + vy*vy;
+        r->vig[(size_t)y*r->pw+x] = ((uint32_t)(256.0f*(1.0f - q*q*1.5f - q*0.35f)) << 16) | (uint32_t)(q*512.0f);
+    }
+}
+
 bool renderer_init(Renderer *r, int width, int height) {
     if (!r || width < 64 || height < 48 || width > 640 || height > 400) return false;
     memset(r, 0, sizeof(*r));
@@ -56,20 +72,21 @@ bool renderer_init(Renderer *r, int width, int height) {
     r->pixels = calloc(n, sizeof(uint32_t));
     r->depth = malloc(n * sizeof(float));
     r->normals = malloc(n * sizeof(uint32_t));
-    /* sem buffer de vinheta: o pos-processamento atual nao o usa (menos 1 MB de heap) */
-    if (!r->pixels || !r->depth || !r->normals) { renderer_destroy(r); return false; }
+    r->vig = malloc(n * sizeof(uint32_t));
+    if (!r->vig || !r->pixels || !r->depth || !r->normals) { renderer_destroy(r); return false; }
     for (int i = 0; i < LUT_SIZE; i++) {
         float v = (float)i / 256.0f;
         float a = v * (2.51f * v + 0.03f) / (v * (2.43f * v + 0.59f) + 0.14f);
         tone[i] = (unsigned char)(255.0f * sg_clampf(a, 0.0f, 1.0f));
     }
     for (int i = 0; i < 256; i++) { snorm[i] = (i-128)*(1.0f/127.0f); }
+    build_vignette(r);
     return true;
 }
 
 void renderer_destroy(Renderer *r) {
     if (!r) return;
-    free(r->pixels); free(r->depth); free(r->normals);
+    free(r->pixels); free(r->depth); free(r->normals); free(r->vig);
     memset(r, 0, sizeof(*r));
     tri_count = 0; pending = false;
 }
@@ -77,6 +94,7 @@ void renderer_destroy(Renderer *r) {
 void renderer_set_scale(Renderer *r, int ss) {
     if (ss < 1 || ss > RENDER_SS || ss == r->ss) return;
     r->ss = ss; r->pw = r->width * ss; r->ph = r->height * ss;
+    build_vignette(r);
 }
 
 
@@ -100,7 +118,25 @@ void renderer_begin(Renderer *r, Vec3 camera, float yaw, float pitch) {
 
 void renderer_light(Renderer *r, Vec3 pos, float cr, float cg, float cb, float falloff) {
     if (r->light_count >= MAX_LIGHTS) return;
-    Light l = { pos, cr, cg, cb, falloff };
+    Light l;
+    memset(&l, 0, sizeof(l));
+    l.pos = pos; l.r = cr; l.g = cg; l.b = cb; l.falloff = falloff;
+    r->lights[r->light_count++] = l;
+}
+
+void renderer_spot(Renderer *r, Vec3 pos, Vec3 direction, float cr, float cg, float cb,
+                   float falloff, float inner_cos, float outer_cos) {
+    if (r->light_count >= MAX_LIGHTS) return;
+    float len = sqrtf(direction.x*direction.x + direction.y*direction.y + direction.z*direction.z);
+    if (len < 1e-6f) return;
+    Light l;
+    memset(&l, 0, sizeof(l));
+    l.pos = pos;
+    l.direction = sg_v3(direction.x/len, direction.y/len, direction.z/len);
+    l.r = cr; l.g = cg; l.b = cb; l.falloff = falloff;
+    l.inner_cos = sg_clampf(inner_cos, -1.0f, 1.0f);
+    l.outer_cos = sg_clampf(outer_cos, -1.0f, l.inner_cos);
+    l.spot = true;
     r->lights[r->light_count++] = l;
 }
 
@@ -199,6 +235,20 @@ void renderer_box(Renderer *r, Vec3 c, Vec3 s, uint32_t color) {
 }
 
 /* cilindro/cone entre dois pontos quaisquer, com normais suaves e tampas */
+/* Tabela cos/sin pre-calculada uma vez para todas as contagens de lados (3..32).
+   Antes, o cache de uma unica contagem era recalculado a cada alternancia de lados. */
+static float cyl_c[33][33], cyl_s[33][33];
+static bool cyl_ready;
+static void cyl_init(void) {
+    if (cyl_ready) return;
+    cyl_ready = true;
+    for (int n = 3; n <= 32; n++)
+        for (int j = 1; j <= n; j++) {
+            float g = j * 2.0f * PI_F / n;
+            cyl_c[n][j] = cosf(g); cyl_s[n][j] = sinf(g);
+        }
+}
+
 void renderer_cylinder(Renderer *r, Vec3 a, Vec3 b, float ra, float rb, uint32_t color, int sides) {
     Vec3 d = sg_v3(b.x-a.x, b.y-a.y, b.z-a.z);
     float l = sqrtf(d.x*d.x + d.y*d.y + d.z*d.z);
@@ -209,11 +259,11 @@ void renderer_cylinder(Renderer *r, Vec3 a, Vec3 b, float ra, float rb, uint32_t
     float ul = sqrtf(u.x*u.x + u.y*u.y + u.z*u.z);
     u.x/=ul; u.y/=ul; u.z/=ul;
     Vec3 v = sg_v3(d.y*u.z-d.z*u.y, d.z*u.x-d.x*u.z, d.x*u.y-d.y*u.x);
+    if (sides < 3 || sides > 32) return;
+    cyl_init();
     Vec3 n0 = u;
     for (int i = 1; i <= sides; i++) {
-        static float tc[33], ts[33]; static int tn;
-        if (tn != sides) { tn = sides; for (int j = 1; j <= sides && j <= 32; j++) { float g = j*2.0f*PI_F/sides; tc[j] = cosf(g); ts[j] = sinf(g); } }
-        float c = tc[i], s = ts[i];
+        float c = cyl_c[sides][i], s = cyl_s[sides][i];
         Vec3 n1 = sg_v3(u.x*c+v.x*s, u.y*c+v.y*s, u.z*c+v.z*s);
         Vec3 a0 = sg_v3(a.x+n0.x*ra, a.y+n0.y*ra, a.z+n0.z*ra), a1 = sg_v3(a.x+n1.x*ra, a.y+n1.y*ra, a.z+n1.z*ra);
         Vec3 b0 = sg_v3(b.x+n0.x*rb, b.y+n0.y*rb, b.z+n0.z*rb), b1 = sg_v3(b.x+n1.x*rb, b.y+n1.y*rb, b.z+n1.z*rb);
@@ -342,24 +392,33 @@ static inline uint32_t tone_at(int i) { return tone[i < LUT_SIZE ? i : LUT_SIZE-
 
 /* A luz (parte cara) e calculada uma vez por bloco 2x2 e reaproveitada nos vizinhos
    da mesma superficie. A cor continua por pixel, entao as bordas ficam nitidas. */
+static inline uint32_t post_px(uint32_t c, int fl) {
+    int cr = (int)CR(c), cg = (int)CG(c), cb = (int)CB(c);
+    cr = cr + ((cr-96)*8 >> 8);
+    cg = cg + ((cg-96)*4 >> 8);
+    cb = cb + ((cb-96)*2 >> 8);
+    if (fl) { cr += (255-cr)*fl >> 8; cg += (235-cg)*fl >> 8; cb += (190-cb)*fl >> 8; }
+    return RGB(cr<0?0:cr>255?255:cr, cg<0?0:cg>255?255:cg, cb<0?0:cb>255?255:cb);
+}
 static void shade_rows(Renderer *r, int k) {
     const float focal = (float)r->ph*0.74f, ifo = 1.0f/focal;
     const float hx = r->pw*0.5f, hy = r->ph*0.52f;
-    LightSample cache[(GAME_W*RENDER_SS)/2 + 1];
+    const int fl = (int)(r->flash*256.0f);
+    LightSample cache[((GAME_W*RENDER_SS)>>BLOCK_SHIFT) + 2];
     FOR_ROWS(y, k, 0, r->ph-1) {
         size_t o = (size_t)y*r->pw;
         float rt = 1.0f, rtz = -1.0f;
-        if (!(y & 1)) for (int i = 0; i <= r->pw/2; i++) cache[i].iz = -1.0f;
+        if (!(y & ((1<<BLOCK_SHIFT)-1))) for (int i = 0; i <= (r->pw>>BLOCK_SHIFT); i++) cache[i].iz = -1.0f;
         for (int x = 0; x < r->pw; x++) {
             float iz = r->depth[o+x];
-            if (iz <= 0.0f) { r->pixels[o+x] = RGB(3,3,3); r->normals[o+x] = 0; continue; }
+            if (iz <= 0.0f) { r->pixels[o+x] = post_px(RGB(3,3,3), fl); r->normals[o+x] = 0; continue; }
             uint32_t c = r->pixels[o+x], pn = r->normals[o+x];
             int mat = (int)(pn >> 24) & 3;
             if (mat == MAT_GLOW) {
-                r->pixels[o+x] = RGB(tone_at(CR(c)*565>>8), tone_at(CG(c)*565>>8), tone_at(CB(c)*565>>8));
+                r->pixels[o+x] = post_px(RGB(tone_at(CR(c)*565>>8), tone_at(CG(c)*565>>8), tone_at(CB(c)*565>>8)), fl);
                 continue;
             }
-            LightSample *q = &cache[x>>1];
+            LightSample *q = &cache[x>>BLOCK_SHIFT];
             /* mesma superficie: material igual, normal e profundidade proximas */
             if (((pn ^ q->pn) & 0xfff0f0f0u) || fabsf(iz - q->iz) > 0.012f*iz) {
                 float z = 1.0f/iz;
@@ -373,8 +432,18 @@ float X = ((float)x+0.5f-hx)*z*ifo, Y = (hy-(float)y-0.5f)*z*ifo;
                     float nd = (nx*dx + ny*dy + nz*dz)*id;
                     if (nd <= 0) continue;
                     float att = 1.0f/(1.0f + l->falloff*d2);
+                    if (l->spot) {
+                        /* Cone is measured from the lamp toward the shaded point. */
+                        float vx = -dx*id, vy = -dy*id, vz = -dz*id;
+                        float cone = lcam_dir[i].x*vx + lcam_dir[i].y*vy + lcam_dir[i].z*vz;
+                        if (cone <= l->outer_cos) continue;
+                        float t = sg_clampf((cone-l->outer_cos) /
+                                            (l->inner_cos-l->outer_cos+1e-6f), 0.0f, 1.0f);
+                        t = t*t*(3.0f-2.0f*t);
+                        att *= t;
+                    }
                     /* ray tracing: raio de sombra do pixel ate a lampada */
-                    if (i == 0 && (!(x & 3) || fabsf(z - rtz) > 0.05f)) { rt = 1.0f; rtz = z; for (int j = 0; j < nocc; j++) {
+                    if (RT_ON && i == 0 && (!(x & 3) || fabsf(z - rtz) > 0.05f)) { rt = 1.0f; rtz = z; for (int j = 0; j < nocc; j++) {
                         float ox = occ[j].x-X, oy = occ[j].y-Y, oz = occ[j].z-z, R2 = occr[j];
                         float tr = (ox*dx + oy*dy + oz*dz)*id*id;
                         if (tr <= 0.02f || tr >= 0.95f || ox*ox+oy*oy+oz*oz < R2*1.6f) continue;
@@ -408,7 +477,7 @@ float X = ((float)x+0.5f-hx)*z*ifo, Y = (hy-(float)y-0.5f)*z*ifo;
                 q->l[0] = fix8(lr); q->l[1] = fix8(lg); q->l[2] = fix8(lb);
                 q->s[0] = fix8(spec_r); q->s[1] = fix8(spec_g); q->s[2] = fix8(spec_b);
             }
-            r->pixels[o+x] = RGB(tone_at((CR(c)*q->l[0]>>8) + q->s[0]), tone_at((CG(c)*q->l[1]>>8) + q->s[1]), tone_at((CB(c)*q->l[2]>>8) + q->s[2]));
+            r->pixels[o+x] = post_px(RGB(tone_at((CR(c)*q->l[0]>>8) + q->s[0]), tone_at((CG(c)*q->l[1]>>8) + q->s[1]), tone_at((CB(c)*q->l[2]>>8) + q->s[2])), fl);
         }
     }
 }
@@ -417,7 +486,7 @@ static void frame_job(int k) {
     Renderer *r = job_r;
     FOR_ROWS(y, k, 0, r->ph-1) {
         float *d = r->depth + (size_t)y*r->pw;
-        for (int x = 0; x < r->pw; x++) d[x] = 0.0f;
+        memset(d, 0, sizeof(float) * (size_t)r->pw);
     }
     for (int i = 0; i < tri_count; i++) raster(r, &tris[order[i]], k);
     shade_rows(r, k);
@@ -446,11 +515,14 @@ void renderer_flush(Renderer *r) {
     if (!r || !r->pixels || !pending) return;
     pending = false;
     job_r = r;
-    for (int i = 0; i < r->light_count; i++) lcam[i] = to_camera(r, r->lights[i].pos);
+    for (int i = 0; i < r->light_count; i++) {
+        lcam[i] = to_camera(r, r->lights[i].pos);
+        if (r->lights[i].spot) lcam_dir[i] = rotate(r->lights[i].direction);
+    }
     for (int i = 0; i < nocc; i++) occ[i] = to_camera(r, occ[i]);
     sort_tris();
     renderer_parallel(frame_job);
-    renderer_parallel(post_job);
+    /* pos-processamento ja aplicado em shade_rows (fusao) */
     tri_count = 0;
 }
 

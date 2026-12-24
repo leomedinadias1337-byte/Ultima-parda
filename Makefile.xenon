@@ -5,11 +5,16 @@
 APP := turno_cinza
 BUILD_DIR := build/xenon
 CROSS_COMPILE ?= xenon-
+# Supersampling: 1 = 4x menos pixels a sombrear (padrao no Xbox). Use RENDER_SS=2 para AA.
+RENDER_SS ?= 1
+# FAST=1 (padrao no Xbox): perfil extremo, blocos 8x8 e sem oclusao por raio. FAST=0 volta ao normal.
+FAST ?= 1
+FASTFLAG := $(if $(filter 1,$(FAST)),-DSETE_FAST,)
 CC := $(CROSS_COMPILE)gcc
 OBJCOPY := $(CROSS_COMPILE)objcopy
 include $(DEVKITXENON)/rules
 
-CFLAGS = -O3 -ffast-math -funroll-loops -mtune=cell -std=gnu99 -Wall -Wextra $(MACHDEP) -DSETE_XENON -fno-strict-aliasing -ffunction-sections -fdata-sections -Isrc -I$(DEVKITXENON)/usr/include
+CFLAGS = -O3 -ffast-math -funroll-loops -mtune=cell -std=gnu99 -Wall -Wextra $(MACHDEP) -DSETE_XENON -DRENDER_SS=$(RENDER_SS) $(FASTFLAG) -fno-strict-aliasing -ffunction-sections -fdata-sections -Isrc -I$(DEVKITXENON)/usr/include
 LDFLAGS = -L$(DEVKITXENON)/xenon/lib/32 -L$(DEVKITXENON)/usr/lib -T $(DEVKITXENON)/app.lds -Wl,--gc-sections -Wl,-Map,$(BUILD_DIR)/$(APP).map
 LDLIBS := -lxenon -lm
 SRC := src/main.c src/engine/renderer.c src/engine/font.c src/engine/world.c src/engine/game.c src/engine/audio.c src/platform/platform_xenon.c src/platform/platform_threads.c

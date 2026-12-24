@@ -1,0 +1,111 @@
+INVENTÁRIO DE TEXTOS DO JOGO — ANTES DA ETAPA DA CABANA E DO MAPA
+=================================================================
+Este arquivo registra os textos presentes na versão-base antes de qualquer
+alteração de código nesta etapa. Classificação: MANTER = permitido na tela
+inicial ou na tela MAPA; REMOVER = aparecia em cenas de jogo ou em telas
+fora das duas exceções solicitadas. Textos de depuração/terminal aparecem
+separadamente e não são elementos da interface renderizada do jogo.
+
+1. MENU INICIAL — MANTER (tela permitida)
+- TURNO DA CINZA
+- RESERVA DE PEDRA FRIA
+- INICIAR TURNO
+- CONTROLES
+- SAIR
+- UMA HISTORIA ORIGINAL DE TERROR PSICOLOGICO
+- A / ENTER: SELECIONAR
+
+2. TELA DE CONTROLES / AJUDA — REMOVER (tela não permitida)
+- CONTROLES
+- WASD / ANALOGICO: ANDAR
+- MOUSE / ANALOGICO DIREITO: OLHAR
+- E / A: INTERAGIR
+- F / X: LANTERNA
+- SHIFT / LB: CORRER
+- ESC / START: PAUSAR
+- M / Y: ABRIR MAPA E VER OBJETIVO
+- INVESTIGUE OBJETOS E SIGA OS OBJETIVOS.
+- E / B: VOLTAR
+
+3. MENSAGENS DE PROGRESSÃO / NARRATIVA EM CENAS — REMOVER DA TELA
+- PEDRA FRIA - 23:48. TURNO NOTURNO INICIADO.
+- A CABANA ESTA VAZIA. O RADIO AINDA TEM ENERGIA.
+- O VENTO ESTA MAIS FORTE DO LADO DE FORA.
+- A ESCADA RANGE SOB SEUS PES. O VALE ESTA EM SILENCIO.
+- VOCE DESCEU. A LUZ DA TORRE PARECE ILUMINAR ALGO ENTRE AS ARVORES.
+- NO BANCO: UM BILHETE. 'SE O RADIO CHAMAR PELO SEU NOME, NAO RESPONDA.'
+- A CAMINHONETE ESTA FRIA. A CHAVE CONTINUA NO CONTATO.
+- A PORTA ESTA TRANCADA. TALVEZ HAJA UMA CHAVE NO VEICULO.
+- RADIO: 'BASE, CONFIRME O GERADOR. A TORRE PRECISA FICAR ACESA ESTA NOITE.'
+- RADIO: ESTATICA. UMA VOZ RESPIRA DO OUTRO LADO.
+- O PAINEL ESTA SEM IDENTIFICACAO. VERIFIQUE O RADIO PRIMEIRO.
+- O MOTOR PEGA. UMA LUZ AMARELA ACENDE NO ALTO DA TORRE.
+- O GERADOR FUNCIONA, MAS O RADIO DA TORRE NAO PARA DE CHIAR.
+- A ESCADA ESTA ESCURA. LIGUE O GERADOR ANTES DE SUBIR.
+- RADIO: 'NAO OLHE PARA A ESTRADA. ELE JA ESTA NA TORRE.'
+- A FREQUENCIA REPETE SUA PROPRIA VOZ, COM ALGUNS SEGUNDOS DE ATRASO.
+- VOCE VE UMA SILHUETA ENTRE AS ARVORES. ELA NAO SE MOVE.
+
+4. MAPA ANTIGO — SUBSTITUIR PELO MAPA LIMPO SOLICITADO
+- MAPA DA RESERVA
+- DESTINO: CAMINHONETE
+- DESTINO: RADIO NA CABANA
+- DESTINO: GERADOR
+- DESTINO: TORRE DE VIGIA
+- DESTINO: VOLTAR AO VEICULO
+- M / Y: FECHAR MAPA
+
+5. PAUSA — REMOVER TEXTOS (não é uma das telas permitidas)
+- PAUSADO
+- ENTER / A: CONTINUAR
+- ESC / B: VOLTAR
+
+6. FINAL — REMOVER TEXTOS (não é uma das telas permitidas)
+- ESTRADA DE SERVICO - SAIDA DA RESERVA
+- FIM DO TURNO
+- A ESTRADA FICOU PARA TRAS.
+- MAS O RADIO CONTINUA LIGADO.
+- PEDRA FRIA - 00:17
+- A / ENTER: VOLTAR AO MENU
+
+7. SOBREPOSIÇÃO DO BACKEND XBOX — REMOVER TEXTO RENDERIZADO
+- MENU DO CONSOLE
+- A - CONTINUAR
+- X - IR PARA O INICIO DO XBOX
+- Y - DESLIGAR
+- SEM CONTROLE - APERTE UM BOTAO
+
+8. TEXTOS DE DIAGNÓSTICO / TERMINAL (não renderizados como interface de jogo)
+- Uso: %s [opcao]
+- --self-test: testa a progressao narrativa
+- --snapshot ARQ: imagem PPM da cena atual
+- --snapshot-map ARQ: imagem PPM do mapa durante o jogo
+- --snapshot-cabin ARQ: imagem PPM da primeira pessoa na cabana
+- --snapshot-tower ARQ: imagem PPM da primeira pessoa na torre
+- --audio ARQ: WAV com todos os efeitos de som (para conferir)
+- --bench N: tempo medio de N quadros (renderizacao)
+- --help: esta ajuda
+- Testes de regras: PASS / FAIL
+- Snapshot: OK / FALHOU
+- Audio: OK / FALHOU
+- Falha ao alocar framebuffer.
+- Falha ao iniciar plataforma.
+- Nao foi possivel abrir o display X11. Use --snapshot ou --self-test em modo sem janela.
+- TURNO DA CINZA: Xenos display info unavailable.
+- TURNO DA CINZA - %dx%d framebuffer
+- efeito %d: pico %d, rms %.0f
+- %dx%d internos (ss=%d): medio %.2f ms, pior %.2f ms por quadro
+
+9. TEXTOS PERMITIDOS APÓS A ALTERAÇÃO
+- Menu inicial: título, subtítulo, opções INICIAR TURNO / CONTROLES / SAIR e linha de seleção.
+- Mapa: MAPA, CABANA, TORRE, VOCÊ.
+- Nenhum outro texto será desenhado durante exploração, interação, pausa, cutscenes/final ou sobreposição interna.
+
+
+10. VERIFICAÇÃO APÓS A ETAPA CABANA E MAPA
+- Chamadas a renderer_text em src/engine/game.c: MAPA, CABANA, TORRE, VOCÊ e textos do menu inicial.
+- Nenhuma chamada a renderer_text em src/main.c ou src/platform/*.c.
+- Mensagens de progressão passaram a acionar áudio (rádio) sem desenhar texto.
+- A opção CONTROLES permanece no menu inicial; a tela associada é apenas gráfica e não contém legenda textual.
+- A tela de pausa, a tela final e a sobreposição do Xbox não desenham palavras.
+- Observação: este inventário preserva acima os textos anteriores à mudança, conforme solicitado; esta seção registra a lista permitida após a mudança.

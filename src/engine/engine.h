@@ -19,7 +19,7 @@ typedef enum {
     KEY_W, KEY_A, KEY_S, KEY_D,
     KEY_E, KEY_F, KEY_M, KEY_J,
     KEY_SHIFT, KEY_CTRL, KEY_ENTER, KEY_ESCAPE,
-    KEY_SPACE, KEY_Q, KEY_R,
+    KEY_SPACE, KEY_Q, KEY_R, KEY_B,
     KEY_COUNT
 } Key;
 
@@ -33,7 +33,12 @@ typedef struct {
 } InputState;
 
 typedef enum { MAT_MATTE = 0, MAT_METAL, MAT_GLOW, MAT_SELECT = 4 } Material;
-typedef struct { Vec3 pos; float r, g, b, falloff; } Light;
+typedef struct {
+    Vec3 pos, direction;
+    float r, g, b, falloff;
+    float inner_cos, outer_cos;
+    bool spot;
+} Light;
 typedef struct { float x, z, rx, rz, strength; } Shadow;
 #define MAX_LIGHTS 4
 #define MAX_SHADOWS 24
@@ -64,7 +69,7 @@ typedef struct {
     float px, py, pz;
     float yaw, pitch;
     float walk_phase, step_timer;
-    float message_timer, scare_flash, threat_timer, ambience_timer;
+    float scare_flash, threat_timer, ambience_timer;
     float fade;
     int menu_selection;
     int objective;
@@ -82,7 +87,6 @@ typedef struct {
     bool final_sequence;
     bool quit_requested;
     uint32_t rng;
-    char message[128];
 } Game;
 
 typedef struct { void *opaque; int width, height; bool initialized; } Platform;
@@ -119,6 +123,8 @@ void renderer_set_scale(Renderer *r, int ss);
 void renderer_begin(Renderer *r, Vec3 camera, float yaw, float pitch);
 void renderer_flush(Renderer *r);
 void renderer_light(Renderer *r, Vec3 pos, float cr, float cg, float cb, float falloff);
+void renderer_spot(Renderer *r, Vec3 pos, Vec3 direction, float cr, float cg, float cb,
+                   float falloff, float inner_cos, float outer_cos);
 void renderer_occluder(Renderer *r, Vec3 p, float radius);
 void renderer_shadow(Renderer *r, float x, float z, float rx, float rz, float strength);
 void renderer_triangle(Renderer *r, Vec3 a, Vec3 b, Vec3 c, uint32_t color);

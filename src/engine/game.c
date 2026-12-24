@@ -1,6 +1,5 @@
 #include "engine.h"
 #include <math.h>
-#include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 
@@ -16,9 +15,8 @@ static float dist2(float ax, float az, float bx, float bz) {
     float x = ax - bx, z = az - bz;
     return x*x + z*z;
 }
-static void message(Game *g, const char *s, float seconds) {
-    snprintf(g->message, sizeof(g->message), "%s", s);
-    g->message_timer = seconds;
+static void radio_cue(void) {
+    /* Narrative information is now carried by scene design and audio, never HUD text. */
     audio_trigger(SFX_RADIO);
 }
 static bool pressed_ok(const InputState *in) {
@@ -44,39 +42,39 @@ void game_start(Game *g) {
     g->px = 0.0f; g->py = 1.66f; g->pz = -2.0f;
     g->yaw = 0.0f; g->pitch = -0.035f;
     g->walk_phase = 0.0f; g->step_timer = 0.0f;
-    g->message_timer = 0.0f; g->scare_flash = 0.0f;
+    g->scare_flash = 0.0f;
     g->threat_timer = -1.0f; g->ambience_timer = 0.2f; g->fade = 0.0f;
     g->objective = 0; g->interaction_target = TARGET_NONE;
     g->paused = false; g->map_open = false; g->flashlight = true; g->inside = false; g->on_tower = false;
     g->truck_checked = false; g->radio_read = false; g->generator_on = false;
     g->tower_checked = false; g->saw_figure = false; g->final_sequence = false;
     g->quit_requested = false;
-    message(g, "PEDRA FRIA - 23:48. TURNO NOTURNO INICIADO.", 4.0f);
+    radio_cue();
 }
 
 static void enter_cabin(Game *g) {
     g->inside = true;
     g->px = 5.5f; g->py = 1.62f; g->pz = 21.2f;
     g->yaw = 0.0f; g->pitch = 0.0f;
-    message(g, "A CABANA ESTA VAZIA. O RADIO AINDA TEM ENERGIA.", 4.0f);
+    radio_cue();
 }
 static void leave_cabin(Game *g) {
     g->inside = false;
     g->px = 5.5f; g->py = 1.66f; g->pz = 19.5f;
     g->yaw = 3.1415926f; g->pitch = 0.0f;
-    message(g, "O VENTO ESTA MAIS FORTE DO LADO DE FORA.", 3.0f);
+    radio_cue();
 }
 static void climb_tower(Game *g) {
     g->on_tower = true;
     g->px = 0.0f; g->py = 7.5f; g->pz = 35.6f;
     g->yaw = PI_F; g->pitch = 0.0f;
-    message(g, "A ESCADA RANGE SOB SEUS PES. O VALE ESTA EM SILENCIO.", 4.0f);
+    radio_cue();
 }
 static void descend_tower(Game *g) {
     g->on_tower = false;
     g->px = 0.0f; g->py = 1.66f; g->pz = 33.0f;
     g->yaw = 3.1415926f; g->pitch = 0.0f;
-    message(g, "VOCE DESCEU. A LUZ DA TORRE PARECE ILUMINAR ALGO ENTRE AS ARVORES.", 4.0f);
+    radio_cue();
 }
 
 static void do_interact(Game *g, int target) {
@@ -84,37 +82,37 @@ static void do_interact(Game *g, int target) {
     case TARGET_TRUCK:
         if (!g->truck_checked && g->objective == 0) {
             g->truck_checked = true; g->objective = 1;
-            message(g, "NO BANCO: UM BILHETE. 'SE O RADIO CHAMAR PELO SEU NOME, NAO RESPONDA.'", 6.0f);
+            radio_cue();
             audio_trigger(SFX_ITEM);
         } else if (g->objective == 4 && g->tower_checked) {
             g->final_sequence = true; g->scene = SCENE_END; g->timer = 0.0f;
             g->fade = 0.0f; audio_trigger(SFX_LOSE);
-        } else message(g, "A CAMINHONETE ESTA FRIA. A CHAVE CONTINUA NO CONTATO.", 3.0f);
+        } else radio_cue();
         break;
     case TARGET_CABIN:
         if (g->objective >= 1 && !g->inside) enter_cabin(g);
-        else if (g->objective == 0) message(g, "A PORTA ESTA TRANCADA. TALVEZ HAJA UMA CHAVE NO VEICULO.", 3.0f);
+        else if (g->objective == 0) radio_cue();
         break;
     case TARGET_RADIO:
         if (!g->radio_read) {
             g->radio_read = true; g->objective = 2;
-            message(g, "RADIO: 'BASE, CONFIRME O GERADOR. A TORRE PRECISA FICAR ACESA ESTA NOITE.'", 6.0f);
+            radio_cue();
             audio_trigger(SFX_ITEM);
-        } else message(g, "RADIO: ESTATICA. UMA VOZ RESPIRA DO OUTRO LADO.", 4.0f);
+        } else radio_cue();
         break;
     case TARGET_EXIT:
         if (g->inside) leave_cabin(g);
         break;
     case TARGET_GENERATOR:
-        if (!g->radio_read) message(g, "O PAINEL ESTA SEM IDENTIFICACAO. VERIFIQUE O RADIO PRIMEIRO.", 3.0f);
+        if (!g->radio_read) radio_cue();
         else if (!g->generator_on) {
             g->generator_on = true; g->objective = 3;
-            message(g, "O MOTOR PEGA. UMA LUZ AMARELA ACENDE NO ALTO DA TORRE.", 5.0f);
+            radio_cue();
             audio_trigger(SFX_WIN);
-        } else message(g, "O GERADOR FUNCIONA, MAS O RADIO DA TORRE NAO PARA DE CHIAR.", 3.0f);
+        } else radio_cue();
         break;
     case TARGET_TOWER:
-        if (!g->generator_on) message(g, "A ESCADA ESTA ESCURA. LIGUE O GERADOR ANTES DE SUBIR.", 3.0f);
+        if (!g->generator_on) radio_cue();
         else climb_tower(g);
         break;
     case TARGET_TOWER_RADIO:
@@ -122,9 +120,9 @@ static void do_interact(Game *g, int target) {
             g->tower_checked = true; g->objective = 4;
             g->threat_timer = 4.0f;
             g->yaw = PI_F; g->pitch = -0.18f;
-            message(g, "RADIO: 'NAO OLHE PARA A ESTRADA. ELE JA ESTA NA TORRE.'", 5.0f);
+            radio_cue();
             audio_trigger(SFX_HURT);
-        } else message(g, "A FREQUENCIA REPETE SUA PROPRIA VOZ, COM ALGUNS SEGUNDOS DE ATRASO.", 4.0f);
+        } else radio_cue();
         break;
     case TARGET_LADDER:
         if (g->on_tower) descend_tower(g);
@@ -162,7 +160,8 @@ static int interaction_for(const Game *g) {
 }
 
 static bool blocked(float x, float z, const Game *g) {
-    if (g->inside) return x < 4.25f || x > 6.75f || z < 20.35f || z > 24.65f;
+    /* Camera radius stays inside the walkable room, clear of every wall plane. */
+    if (g->inside) return x < 4.10f || x > 6.90f || z < 20.42f || z > 23.82f;
     if (g->on_tower) return x < -1.25f || x > 1.25f || z < 33.0f || z > 37.5f;
     /* Buildings and equipment are simple collision volumes; trees are kept off the trail. */
     if (fabsf(x-5.5f)<1.45f && z>20.0f && z<24.6f) return true;
@@ -175,14 +174,27 @@ static bool blocked(float x, float z, const Game *g) {
 void game_update(Game *g, const InputState *in, float dt) {
     if (!g || !in) return;
     dt = sg_clampf(dt, 0.0f, 0.05f);
+    if (g->scene == SCENE_PLAY) {
+        if (g->map_open) {
+            if (in->pressed[KEY_M] || in->pressed[KEY_B] || in->pad_y || in->pad_b) {
+                g->map_open = false;
+                audio_trigger(SFX_CLICK);
+            }
+            return; /* Freeze clocks, threat timers, ambience and player motion. */
+        }
+        if (in->pressed[KEY_M] || in->pad_y) {
+            g->map_open = true;
+            audio_trigger(SFX_CLICK);
+            return;
+        }
+    }
     g->elapsed += dt;
-    if (g->message_timer > 0.0f) g->message_timer = fmaxf(0.0f,g->message_timer-dt);
     g->scare_flash = fmaxf(0.0f,g->scare_flash-dt*1.8f);
     if (g->threat_timer >= 0.0f) {
         g->threat_timer -= dt;
         if (g->threat_timer < 0.0f && !g->saw_figure) {
             g->saw_figure = true;
-            message(g, "VOCE VE UMA SILHUETA ENTRE AS ARVORES. ELA NAO SE MOVE.", 4.5f);
+            radio_cue();
             g->scare_flash = 0.45f;
         }
     }
@@ -223,11 +235,6 @@ void game_update(Game *g, const InputState *in, float dt) {
     }
     if (g->paused) {
         if (pressed_ok(in)) { g->paused=false; audio_trigger(SFX_UI); }
-        return;
-    }
-    if (in->pressed[KEY_M] || in->pad_y) { g->map_open = !g->map_open; audio_trigger(SFX_CLICK); }
-    if (g->map_open) {
-        /* The map is a modal view: movement and interaction stop while it is open. */
         return;
     }
     if (in->pad_x || in->pressed[KEY_F]) { g->flashlight = !g->flashlight; audio_trigger(SFX_CLICK); }
@@ -283,11 +290,6 @@ void game_update(Game *g, const InputState *in, float dt) {
     }
 }
 
-static void panel(Renderer *r,int x,int y,int w,int h,int alpha) {
-    renderer_blend(r,x,y,w,h,0x050708,alpha);
-    renderer_rect(r,x,y,w,1,0x6b7779);
-    renderer_rect(r,x,y+h-1,w,1,0x252b2d);
-}
 static void text_shadow(Renderer *r,int x,int y,const char *s,uint32_t c,int scale) {
     renderer_text(r,x+1,y+1,s,0x000000,scale);
     renderer_text(r,x,y,s,c,scale);
@@ -302,22 +304,77 @@ static void map_segment(Renderer *r,int x0,int y0,int x1,int y1,uint32_t color) 
         if (e2<=dx) { err+=dx; y0+=sy; }
     }
 }
-static const char *map_objective(const Game *g) {
-    switch(g->objective) {
-        case 0: return "DESTINO: CAMINHONETE";
-        case 1: return "DESTINO: RADIO NA CABANA";
-        case 2: return "DESTINO: GERADOR";
-        case 3: return "DESTINO: TORRE DE VIGIA";
-        default: return "DESTINO: VOLTAR AO VEICULO";
+static int map_px(float x) {
+    const float left=23.0f, width=274.0f;
+    return (int)(left+(x-WORLD_MIN_X)*width/(WORLD_MAX_X-WORLD_MIN_X));
+}
+static int map_pz(float z) {
+    const float top=35.0f, height=138.0f;
+    return (int)(top+(z-WORLD_MIN_Z)*height/(WORLD_MAX_Z-WORLD_MIN_Z));
+}
+static void render_map(Renderer *r,const Game *g) {
+    const uint32_t ink=0x9aa68f, road=0x6b7059, road_edge=0x333d34;
+    renderer_rect(r,0,0,GAME_W,GAME_H,0x101611);
+    renderer_rect(r,7,7,GAME_W-14,GAME_H-14,0x19231b);
+    renderer_rect(r,8,8,GAME_W-16,1,0x58634f);
+    renderer_rect(r,8,GAME_H-9,GAME_W-16,1,0x343e34);
+    renderer_text(r,14,13,"MAPA",0xe1e6d6,1);
+    renderer_rect(r,14,25,GAME_W-28,1,0x4b5848);
+
+    /* Road is traced from the same landmark coordinates used by gameplay. */
+    {
+        const float path[][2]={{0.0f,-5.0f},{0.0f,7.0f},{0.2f,12.5f},
+            {1.4f,15.5f},{3.8f,17.7f},{5.5f,19.5f},{6.7f,21.5f},
+            {7.8f,24.0f},{5.2f,27.2f},{2.8f,30.0f},{0.0f,34.0f},{0.0f,43.0f}};
+        int n=(int)(sizeof(path)/sizeof(path[0]));
+        for(int i=0;i<n-1;i++) {
+            int x0=map_px(path[i][0]), y0=map_pz(path[i][1]);
+            int x1=map_px(path[i+1][0]), y1=map_pz(path[i+1][1]);
+            map_segment(r,x0-1,y0,x1-1,y1,road_edge);
+            map_segment(r,x0+1,y0,x1+1,y1,road_edge);
+            map_segment(r,x0,y0,x1,y1,road);
+        }
+    }
+
+    /* Cabin marker and label. */
+    {
+        int x=map_px(5.5f), y=map_pz(19.5f);
+        renderer_rect(r,x-3,y-3,7,7,0xc4a878);
+        renderer_rect(r,x-1,y-1,3,3,0x30291f);
+        renderer_text(r,x-24,y-13,"CABANA",ink,1);
+    }
+    /* Tower marker and label. */
+    {
+        int x=map_px(0.0f), y=map_pz(34.0f);
+        renderer_rect(r,x-3,y-3,7,7,0xc7c8a0);
+        renderer_rect(r,x-1,y-1,3,3,0x263027);
+        renderer_text(r,x-14,y+7,"TORRE",ink,1);
+    }
+    /* Generator is represented by a small unlabelled amber square. */
+    {
+        int x=map_px(7.8f), y=map_pz(24.0f);
+        renderer_rect(r,x-2,y-2,5,5,0x9d8650);
+    }
+    /* Player position is always drawn from the live world coordinates. */
+    {
+        int x=map_px(g->px), y=map_pz(g->pz);
+        renderer_rect(r,x-4,y-4,9,9,0x75d6e8);
+        renderer_rect(r,x-1,y-1,3,3,0x17221e);
+        int label_x=x+6;
+        if(label_x>GAME_W-35) label_x=x-28;
+        int label_y=y-9;
+        if(label_y<30) label_y=y+7;
+        if(label_y>GAME_H-16) label_y=GAME_H-16;
+        renderer_text(r,label_x,label_y,"VOCÊ",0xb7e8ef,1);
     }
 }
 
 void game_render(Renderer *r,const Game *g) {
     if (!r || !g) return;
     Game view=*g;
-    if(g->scene==SCENE_MENU) { view.px=-7.0f; view.py=2.2f; view.pz=-9.0f; view.yaw=0.12f; view.pitch=-0.08f; }
-    world_render(r,&view);
     if(g->scene==SCENE_MENU) {
+        view.px=-7.0f; view.py=2.2f; view.pz=-9.0f; view.yaw=0.12f; view.pitch=-0.08f;
+        world_render(r,&view);
         renderer_blend(r,0,0,GAME_W,GAME_H,0x020609,135);
         renderer_rect(r,0,0,GAME_W,9,0x000000);
         renderer_rect(r,0,GAME_H-10,GAME_W,10,0x000000);
@@ -326,8 +383,7 @@ void game_render(Renderer *r,const Game *g) {
         renderer_rect(r,20,69,154,1,0x7a8987);
         {
             const char *opts[3]={"INICIAR TURNO","CONTROLES","SAIR"};
-            int i;
-            for(i=0;i<3;i++) {
+            for(int i=0;i<3;i++) {
                 int y=91+i*18;
                 if(i==g->menu_selection) {
                     renderer_blend(r,17,y-4,154,15,0x10191a,205);
@@ -340,92 +396,40 @@ void game_render(Renderer *r,const Game *g) {
         renderer_text(r,18,187,"A / ENTER: SELECIONAR",0x9aa19d,1);
         return;
     }
-    if(g->scene==SCENE_HELP) {
-        renderer_blend(r,0,0,GAME_W,GAME_H,0x020405,220);
-        panel(r,18,18,284,164,245);
-        text_shadow(r,30,28,"CONTROLES",0xe7e9e3,2);
-        text_shadow(r,30,55,"WASD / ANALOGICO: ANDAR",0xc9d0ca,1);
-        text_shadow(r,30,69,"MOUSE / ANALOGICO DIREITO: OLHAR",0xc9d0ca,1);
-        text_shadow(r,30,83,"E / A: INTERAGIR",0xc9d0ca,1);
-        text_shadow(r,30,97,"F / X: LANTERNA",0xc9d0ca,1);
-        text_shadow(r,30,111,"SHIFT / LB: CORRER",0xc9d0ca,1);
-        text_shadow(r,30,125,"ESC / START: PAUSAR",0xc9d0ca,1);
-        text_shadow(r,30,139,"M / Y: ABRIR MAPA E VER OBJETIVO",0xc9d0ca,1);
-        text_shadow(r,30,151,"INVESTIGUE OBJETOS E SIGA OS OBJETIVOS.",0x9da8a2,1);
-        text_shadow(r,30,169,"E / B: VOLTAR",0xd8d8d0,1);
-        return;
-    }
-    if(g->scene==SCENE_END) {
-        if(g->timer<2.7f) {
-            renderer_blend(r,0,0,GAME_W,GAME_H,0x080d0f,35);
-            renderer_text(r,10,180,"ESTRADA DE SERVICO - SAIDA DA RESERVA",0xb7c0b8,1);
-        } else {
-            float a=sg_clampf((g->timer-2.5f)/1.1f,0.0f,1.0f);
-            renderer_blend(r,0,0,GAME_W,GAME_H,0x000000,(int)(a*245.0f));
-            if(g->timer>3.3f) text_shadow(r,32,49,"FIM DO TURNO",0xe1e4df,2);
-            if(g->timer>4.0f) text_shadow(r,32,82,"A ESTRADA FICOU PARA TRAS.",0xcbd0ca,1);
-            if(g->timer>4.8f) text_shadow(r,32,98,"MAS O RADIO CONTINUA LIGADO.",0xcbd0ca,1);
-            if(g->timer>5.5f) text_shadow(r,32,128,"PEDRA FRIA - 00:17",0x8d9994,1);
-            if(g->timer>7.0f) text_shadow(r,32,165,"A / ENTER: VOLTAR AO MENU",0xaab2ad,1);
-        }
+
+    /* The map is a dedicated screen: no 3D world or gameplay text underneath. */
+    if(g->scene==SCENE_PLAY && g->map_open) {
+        render_map(r,g);
         return;
     }
 
-    /* First-person view stays free of fixed text. Objectives are only shown on the map. */
-    if (g->map_open) {
-        const int mx=45, my=20, mw=230, mh=160;
-        float sx=(float)(mw-24)/(WORLD_MAX_X-WORLD_MIN_X);
-        float sz=(float)(mh-34)/(WORLD_MAX_Z-WORLD_MIN_Z);
-        int px=mx+12+(int)((g->px-WORLD_MIN_X)*sx);
-        int pz=my+12+(int)((g->pz-WORLD_MIN_Z)*sz);
-        renderer_blend(r,0,0,GAME_W,GAME_H,0x020507,225);
-        panel(r,mx,my,mw,mh,248);
-        text_shadow(r,mx+10,my+8,"MAPA DA RESERVA",0xe3e7df,2);
-        renderer_rect(r,mx+10,my+27,mw-20,1,0x66716c);
-        /* Paths and landmarks use the same world coordinates as gameplay. */
-        /* Draw a readable route between the four playable landmarks. */
-        {
-            int tx=mx+12+(int)((-3-WORLD_MIN_X)*sx), ty=my+12+(int)((4-WORLD_MIN_Z)*sz);
-            int cx=mx+12+(int)((5.5f-WORLD_MIN_X)*sx), cy=my+12+(int)((19.5f-WORLD_MIN_Z)*sz);
-            int gx=mx+12+(int)((7.8f-WORLD_MIN_X)*sx), gy=my+12+(int)((24-WORLD_MIN_Z)*sz);
-            int wx=mx+12+(int)((0-WORLD_MIN_X)*sx), wy=my+12+(int)((34-WORLD_MIN_Z)*sz);
-            map_segment(r,tx,ty,cx,cy,0x34463e);
-            map_segment(r,cx,cy,gx,gy,0x34463e);
-            map_segment(r,gx,gy,wx,wy,0x34463e);
-        }
-        renderer_rect(r,mx+12+(int)((-3-WORLD_MIN_X)*sx)-3,my+12+(int)((4-WORLD_MIN_Z)*sz)-2,7,5,0xb7a47a);
-        renderer_rect(r,mx+12+(int)((5.5f-WORLD_MIN_X)*sx)-3,my+12+(int)((19.5f-WORLD_MIN_Z)*sz)-3,7,7,0x9ba99f);
-        renderer_rect(r,mx+12+(int)((7.8f-WORLD_MIN_X)*sx)-2,my+12+(int)((24-WORLD_MIN_Z)*sz)-2,5,5,0xd4a84e);
-        renderer_rect(r,mx+12+(int)((0-WORLD_MIN_X)*sx)-3,my+12+(int)((34-WORLD_MIN_Z)*sz)-3,7,7,0x9ba99f);
-        /* Current objective marker changes as the player advances. */
-        {
-            float ox=-3.0f, oz=4.0f;
-            if(g->objective==1) { ox=5.5f; oz=19.5f; }
-            else if(g->objective==2) { ox=7.8f; oz=24.0f; }
-            else if(g->objective==3) { ox=0.0f; oz=34.0f; }
-            else if(g->objective>=4) { ox=-3.0f; oz=4.0f; }
-            int tx=mx+12+(int)((ox-WORLD_MIN_X)*sx), tz=my+12+(int)((oz-WORLD_MIN_Z)*sz);
-            renderer_rect(r,tx-4,tz-4,9,9,0xe7d27e);
-            renderer_rect(r,tx-1,tz-1,3,3,0x252b24);
-        }
-        renderer_rect(r,px-2,pz-2,5,5,0x75d6e8);
-        text_shadow(r,mx+10,my+mh-34,map_objective(g),0xe7d27e,1);
-        text_shadow(r,mx+10,my+mh-23,"M / Y: FECHAR MAPA",0xc1c9c1,1);
+    world_render(r,&view);
+    if(g->scene==SCENE_HELP) {
+        /* Text-free visual symbol page: no labels, hints or control legend. */
+        renderer_blend(r,0,0,GAME_W,GAME_H,0x020405,220);
+        renderer_rect(r,96,91,128,30,0x303a36); /* generic controller silhouette */
+        renderer_rect(r,82,98,26,17,0x303a36);
+        renderer_rect(r,212,98,26,17,0x303a36);
+        renderer_rect(r,116,96,5,18,0x111a17);
+        renderer_rect(r,110,102,17,5,0x111a17);
+        renderer_rect(r,192,98,6,6,0x9a7850);
+        renderer_rect(r,205,105,6,6,0x9a7850);
+        renderer_rect(r,218,98,6,6,0x9a7850);
+        renderer_rect(r,205,91,6,6,0x9a7850);
+        return;
     }
-    if(g->paused) {
-        renderer_blend(r,0,0,GAME_W,GAME_H,0x000000,205);
-        panel(r,66,72,188,58,245);
-        text_shadow(r,132,84,"PAUSADO",0xf0f1eb,2);
-        text_shadow(r,87,111,"ENTER / A: CONTINUAR",0xbec6bf,1);
-        text_shadow(r,95,122,"ESC / B: VOLTAR",0xbec6bf,1);
+    if(g->scene==SCENE_END) {
+        float a=sg_clampf((g->timer-2.5f)/1.1f,0.0f,1.0f);
+        renderer_blend(r,0,0,GAME_W,GAME_H,0x000000,(int)(a*245.0f));
+        return;
     }
+
+    /* Pause is intentionally visual-only; no HUD, captions or control legend. */
+    if(g->paused) renderer_blend(r,0,0,GAME_W,GAME_H,0x000000,190);
     if(g->scare_flash>0.0f) {
         int a=(int)(sg_clampf(g->scare_flash*0.65f,0,0.35f)*256.0f);
         renderer_blend(r,0,0,GAME_W,GAME_H,0x6c1110,a);
     }
-    /* VHS tracking lines are sparse and intentionally subtle. */
-    if(((int)(g->elapsed*13.0f)%7)==0) renderer_blend(r,0,(int)(g->elapsed*37.0f)%GAME_H,GAME_W,1,0xd9e0df,22);
-    if(((int)(g->elapsed*5.0f)%11)==0) renderer_blend(r,0,0,GAME_W,1,0x000000,40);
 }
 
 bool game_self_test(void) {

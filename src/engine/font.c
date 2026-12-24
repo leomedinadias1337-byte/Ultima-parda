@@ -53,7 +53,8 @@ static const unsigned char glyphs[][7] = {
     {25,2,4,8,16,19,0},      /* % */
     {0,0,0,0,0,0,0},         /* space */
     {4,4,4,4,4,0,4},         /* ! */
-    {0,4,4,31,4,4,0}         /* + */
+    {0,4,4,31,4,4,0},        /* + */
+    {10,0,31,16,30,16,31}    /* Ê */
 };
 
 static int glyph_index(char c) {
@@ -83,9 +84,11 @@ static int glyph_index(char c) {
 void renderer_text(Renderer *r, int x, int y, const char *text, uint32_t color, int scale) {
     if (!r || !r->pixels || !text) return;
     if (scale < 1) scale = 1;
-    for (const char *p = text; *p; ++p) {
+    for (const unsigned char *p = (const unsigned char *)text; *p; ++p) {
+        int gi;
         if (*p == '\n') { y += 9 * scale; x = 0; continue; }
-        int gi = glyph_index(*p);
+        if (p[0] == 0xC3u && p[1] == 0x8Au) { gi = 51; ++p; }
+        else gi = glyph_index((char)*p);
         const unsigned char *g = glyphs[gi];
         for (int row = 0; row < 7; ++row) {
             for (int col = 0; col < 5; ++col) {

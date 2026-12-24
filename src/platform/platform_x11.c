@@ -51,6 +51,7 @@ static Key map_key(KeySym s) {
         case XK_j: case XK_J: return KEY_J;
         case XK_q: case XK_Q: return KEY_Q;
         case XK_r: case XK_R: return KEY_R;
+        case XK_b: case XK_B: return KEY_B;
         case XK_Up: return KEY_UP;
         case XK_Down: return KEY_DOWN;
         case XK_Left: return KEY_LEFT;
