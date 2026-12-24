@@ -1,0 +1,10 @@
+# Posto Corvo - build Xbox 360 (libXenon). Use: docker run ... make -f Makefile.xenon
+include $(DEVKITXENON)/rules
+
+APP := posto_corvo
+SRC := src/render.c src/font.c src/world.c src/audio.c src/game.c src/main.c src/platform_xenon.c
+CFLAGS := -O2 -std=gnu99 -Isrc -D_POSIX_C_SOURCE=200809L -mtune=cell $(MACHDEP) -I$(DEVKITXENON)/usr/include
+
+all:
+	mkdir -p build/xenon
+	xenon-gcc $(CFLAGS) $(SRC) -o build/xenon/$(APP).elf32 -L$(DEVKITXENON)/xenon/lib/32 -L$(DEVKITXENON)/usr/lib -T $(DEVKITXENON)/app.lds -lxenon -lm
