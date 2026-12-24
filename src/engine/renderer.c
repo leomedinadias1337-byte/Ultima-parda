@@ -124,7 +124,8 @@ static void push(Renderer *r, const Vert *a, const Vert *b, const Vert *c, uint3
     if (tri_count >= MAX_TRIS) return;
     ScreenTri *t = &tris[tri_count];
     const Vert *v[3] = { a, b, c };
-    const float focal = (float)r->ph * 0.82f;
+    /* Slightly wider first-person field of view (previously 0.82f). */
+    const float focal = (float)r->ph * 0.74f;
     for (int i = 0; i < 3; i++) {
         float iz = 1.0f / v[i]->p.z;
         t->x[i] = (float)r->pw * 0.5f + v[i]->p.x * focal * iz;
@@ -351,7 +352,7 @@ static inline uint32_t tone_at(int i) { return tone[i < LUT_SIZE ? i : LUT_SIZE-
 /* A luz (parte cara) e calculada uma vez por bloco 2x2 e reaproveitada nos vizinhos
    da mesma superficie. A cor continua por pixel, entao as bordas ficam nitidas. */
 static void shade_rows(Renderer *r, int k) {
-    const float focal = (float)r->ph*0.82f, ifo = 1.0f/focal;
+    const float focal = (float)r->ph*0.74f, ifo = 1.0f/focal;
     const float hx = r->pw*0.5f, hy = r->ph*0.52f;
     LightSample cache[(GAME_W*RENDER_SS)/2 + 1];
     FOR_ROWS(y, k, 0, r->ph-1) {
@@ -373,7 +374,7 @@ static void shade_rows(Renderer *r, int k) {
                 float z = 1.0f/iz;
 float X = ((float)x+0.5f-hx)*z*ifo, Y = (hy-(float)y-0.5f)*z*ifo;
                 float nx = snorm[pn&255], ny = snorm[(pn>>8)&255], nz = snorm[(pn>>16)&255];
-                float lr = 0.075f, lg = 0.08f, lb = 0.095f, spec_r = 0, spec_g = 0, spec_b = 0;
+                float lr = 0.23f, lg = 0.24f, lb = 0.25f, spec_r = 0, spec_g = 0, spec_b = 0;
                 for (int i = 0; i < r->light_count; i++) {
                     const Light *l = &r->lights[i];
                     float dx = lcam[i].x-X, dy = lcam[i].y-Y, dz = lcam[i].z-z;

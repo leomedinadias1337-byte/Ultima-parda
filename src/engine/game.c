@@ -2,6 +2,7 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 
 #define WORLD_MIN_X -13.0f
 #define WORLD_MAX_X  13.0f
@@ -46,7 +47,7 @@ void game_start(Game *g) {
     g->message_timer = 0.0f; g->scare_flash = 0.0f;
     g->threat_timer = -1.0f; g->ambience_timer = 0.2f; g->fade = 0.0f;
     g->objective = 0; g->interaction_target = TARGET_NONE;
-    g->paused = false; g->flashlight = true; g->inside = false; g->on_tower = false;
+    g->paused = false; g->map_open = false; g->flashlight = true; g->inside = false; g->on_tower = false;
     g->truck_checked = false; g->radio_read = false; g->generator_on = false;
     g->tower_checked = false; g->saw_figure = false; g->final_sequence = false;
     g->quit_requested = false;
@@ -55,7 +56,7 @@ void game_start(Game *g) {
 
 static void enter_cabin(Game *g) {
     g->inside = true;
-    g->px = 5.5f; g->py = 1.62f; g->pz = 22.0f;
+    g->px = 5.5f; g->py = 1.62f; g->pz = 21.2f;
     g->yaw = 0.0f; g->pitch = 0.0f;
     message(g, "A CABANA ESTA VAZIA. O RADIO AINDA TEM ENERGIA.", 4.0f);
 }
@@ -68,7 +69,7 @@ static void leave_cabin(Game *g) {
 static void climb_tower(Game *g) {
     g->on_tower = true;
     g->px = 0.0f; g->py = 7.5f; g->pz = 35.6f;
-    g->yaw = 0.0f; g->pitch = 0.0f;
+    g->yaw = PI_F; g->pitch = 0.0f;
     message(g, "A ESCADA RANGE SOB SEUS PES. O VALE ESTA EM SILENCIO.", 4.0f);
 }
 static void descend_tower(Game *g) {
@@ -224,6 +225,11 @@ void game_update(Game *g, const InputState *in, float dt) {
         if (pressed_ok(in)) { g->paused=false; audio_trigger(SFX_UI); }
         return;
     }
+    if (in->pressed[KEY_M] || in->pad_y) { g->map_open = !g->map_open; audio_trigger(SFX_CLICK); }
+    if (g->map_open) {
+        /* The map is a modal view: movement and interaction stop while it is open. */
+        return;
+    }
     if (in->pad_x || in->pressed[KEY_F]) { g->flashlight = !g->flashlight; audio_trigger(SFX_CLICK); }
     if (in->pressed[KEY_R]) { g->yaw = 0.0f; g->pitch = -0.035f; }
 
@@ -232,7 +238,6 @@ void game_update(Game *g, const InputState *in, float dt) {
     g->pitch -= in->look_y * dt * 1.3f;
     if (in->pressed[KEY_LEFT]) g->yaw -= 1.45f*dt;
     if (in->pressed[KEY_RIGHT]) g->yaw += 1.45f*dt;
-    if (in->down[KEY_M]) g->pitch -= 0.75f*dt;
     if (in->down[KEY_J]) g->pitch += 0.75f*dt;
     g->yaw = fmodf(g->yaw, 2.0f*PI_F);
     g->pitch = sg_clampf(g->pitch,-0.38f,0.30f);
@@ -287,26 +292,23 @@ static void text_shadow(Renderer *r,int x,int y,const char *s,uint32_t c,int sca
     renderer_text(r,x+1,y+1,s,0x000000,scale);
     renderer_text(r,x,y,s,c,scale);
 }
-static const char *objective_text(const Game *g) {
-    switch(g->objective) {
-    case 0:return "INSPECIONE A CAMINHONETE";
-    case 1:return "VERIFIQUE O RADIO NA CABANA";
-    case 2:return "LIGUE O GERADOR";
-    case 3:return "SUBA A TORRE DE OBSERVACAO";
-    default:return "VOLTE AO VEICULO";
+static void map_segment(Renderer *r,int x0,int y0,int x1,int y1,uint32_t color) {
+    int dx=abs(x1-x0), sx=x0<x1?1:-1, dy=-abs(y1-y0), sy=y0<y1?1:-1, err=dx+dy;
+    for (;;) {
+        renderer_rect(r,x0,y0,2,2,color);
+        if (x0==x1 && y0==y1) break;
+        int e2=2*err;
+        if (e2>=dy) { err+=dy; x0+=sx; }
+        if (e2<=dx) { err+=dx; y0+=sy; }
     }
 }
-static const char *target_text(int t) {
-    switch(t) {
-    case TARGET_TRUCK:return "E - INSPECIONAR VEICULO";
-    case TARGET_CABIN:return "E - ENTRAR NA CABANA";
-    case TARGET_RADIO:return "E - OUVIR TRANSMISSAO";
-    case TARGET_EXIT:return "E - SAIR DA CABANA";
-    case TARGET_GENERATOR:return "E - ATIVAR GERADOR";
-    case TARGET_TOWER:return "E - SUBIR A TORRE";
-    case TARGET_TOWER_RADIO:return "E - VERIFICAR RADIO";
-    case TARGET_LADDER:return "E - DESCER A ESCADA";
-    default:return "";
+static const char *map_objective(const Game *g) {
+    switch(g->objective) {
+        case 0: return "DESTINO: CAMINHONETE";
+        case 1: return "DESTINO: RADIO NA CABANA";
+        case 2: return "DESTINO: GERADOR";
+        case 3: return "DESTINO: TORRE DE VIGIA";
+        default: return "DESTINO: VOLTAR AO VEICULO";
     }
 }
 
@@ -348,6 +350,7 @@ void game_render(Renderer *r,const Game *g) {
         text_shadow(r,30,97,"F / X: LANTERNA",0xc9d0ca,1);
         text_shadow(r,30,111,"SHIFT / LB: CORRER",0xc9d0ca,1);
         text_shadow(r,30,125,"ESC / START: PAUSAR",0xc9d0ca,1);
+        text_shadow(r,30,139,"M / Y: ABRIR MAPA E VER OBJETIVO",0xc9d0ca,1);
         text_shadow(r,30,151,"INVESTIGUE OBJETOS E SIGA OS OBJETIVOS.",0x9da8a2,1);
         text_shadow(r,30,169,"E / B: VOLTAR",0xd8d8d0,1);
         return;
@@ -368,37 +371,46 @@ void game_render(Renderer *r,const Game *g) {
         return;
     }
 
-    /* Small, readable HUD: objective, interaction, and one-line narrative cue. */
-    renderer_blend(r,6,6,152,19,0x05090b,165);
-    renderer_text(r,12,10,"OBJETIVO",0x9ba9a0,1);
-    renderer_text(r,12,19,objective_text(g),0xe2e4de,1);
-    if(g->flashlight) renderer_text(r,258,8,"LANTERNA ON",0xc2c7b9,1);
-    else renderer_text(r,270,8,"LANTERNA OFF",0x76807c,1);
-    /* crosshair */
-    renderer_rect(r,158,98,4,1,0xd5d9d2);
-    renderer_rect(r,159,97,1,3,0xd5d9d2);
-    if(g->interaction_target!=TARGET_NONE) {
-        panel(r,72,172,176,17,200);
-        text_shadow(r,79,177,target_text(g->interaction_target),0xf0f0e8,1);
-    } else {
-        renderer_text(r,8,188,"WASD: ANDAR   E: INTERAGIR   F: LANTERNA",0x77817d,1);
-    }
-    if(g->message_timer>0.0f) {
-        char line1[48], line2[48];
-        size_t n=strlen(g->message), cut=n>46?46:n;
-        if(n>46) {
-            while(cut>24 && g->message[cut]!=' ') cut--;
-            if(cut<=24) cut=46;
-        }
-        memcpy(line1,g->message,cut); line1[cut]='\0';
-        while(cut<n && g->message[cut]==' ') cut++;
+    /* First-person view stays free of fixed text. Objectives are only shown on the map. */
+    if (g->map_open) {
+        const int mx=45, my=20, mw=230, mh=160;
+        float sx=(float)(mw-24)/(WORLD_MAX_X-WORLD_MIN_X);
+        float sz=(float)(mh-34)/(WORLD_MAX_Z-WORLD_MIN_Z);
+        int px=mx+12+(int)((g->px-WORLD_MIN_X)*sx);
+        int pz=my+12+(int)((g->pz-WORLD_MIN_Z)*sz);
+        renderer_blend(r,0,0,GAME_W,GAME_H,0x020507,225);
+        panel(r,mx,my,mw,mh,248);
+        text_shadow(r,mx+10,my+8,"MAPA DA RESERVA",0xe3e7df,2);
+        renderer_rect(r,mx+10,my+27,mw-20,1,0x66716c);
+        /* Paths and landmarks use the same world coordinates as gameplay. */
+        /* Draw a readable route between the four playable landmarks. */
         {
-            size_t rem=n-cut; if(rem>46) rem=46;
-            memcpy(line2,g->message+cut,rem); line2[rem]='\0';
+            int tx=mx+12+(int)((-3-WORLD_MIN_X)*sx), ty=my+12+(int)((4-WORLD_MIN_Z)*sz);
+            int cx=mx+12+(int)((5.5f-WORLD_MIN_X)*sx), cy=my+12+(int)((19.5f-WORLD_MIN_Z)*sz);
+            int gx=mx+12+(int)((7.8f-WORLD_MIN_X)*sx), gy=my+12+(int)((24-WORLD_MIN_Z)*sz);
+            int wx=mx+12+(int)((0-WORLD_MIN_X)*sx), wy=my+12+(int)((34-WORLD_MIN_Z)*sz);
+            map_segment(r,tx,ty,cx,cy,0x34463e);
+            map_segment(r,cx,cy,gx,gy,0x34463e);
+            map_segment(r,gx,gy,wx,wy,0x34463e);
         }
-        panel(r,14,132,292,34,218);
-        text_shadow(r,21,139,line1,0xe0e2db,1);
-        if(line2[0]) text_shadow(r,21,150,line2,0xb9c1ba,1);
+        renderer_rect(r,mx+12+(int)((-3-WORLD_MIN_X)*sx)-3,my+12+(int)((4-WORLD_MIN_Z)*sz)-2,7,5,0xb7a47a);
+        renderer_rect(r,mx+12+(int)((5.5f-WORLD_MIN_X)*sx)-3,my+12+(int)((19.5f-WORLD_MIN_Z)*sz)-3,7,7,0x9ba99f);
+        renderer_rect(r,mx+12+(int)((7.8f-WORLD_MIN_X)*sx)-2,my+12+(int)((24-WORLD_MIN_Z)*sz)-2,5,5,0xd4a84e);
+        renderer_rect(r,mx+12+(int)((0-WORLD_MIN_X)*sx)-3,my+12+(int)((34-WORLD_MIN_Z)*sz)-3,7,7,0x9ba99f);
+        /* Current objective marker changes as the player advances. */
+        {
+            float ox=-3.0f, oz=4.0f;
+            if(g->objective==1) { ox=5.5f; oz=19.5f; }
+            else if(g->objective==2) { ox=7.8f; oz=24.0f; }
+            else if(g->objective==3) { ox=0.0f; oz=34.0f; }
+            else if(g->objective>=4) { ox=-3.0f; oz=4.0f; }
+            int tx=mx+12+(int)((ox-WORLD_MIN_X)*sx), tz=my+12+(int)((oz-WORLD_MIN_Z)*sz);
+            renderer_rect(r,tx-4,tz-4,9,9,0xe7d27e);
+            renderer_rect(r,tx-1,tz-1,3,3,0x252b24);
+        }
+        renderer_rect(r,px-2,pz-2,5,5,0x75d6e8);
+        text_shadow(r,mx+10,my+mh-34,map_objective(g),0xe7d27e,1);
+        text_shadow(r,mx+10,my+mh-23,"M / Y: FECHAR MAPA",0xc1c9c1,1);
     }
     if(g->paused) {
         renderer_blend(r,0,0,GAME_W,GAME_H,0x000000,205);

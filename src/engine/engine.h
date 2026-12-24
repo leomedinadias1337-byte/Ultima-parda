@@ -74,6 +74,7 @@ typedef struct {
     int objective;
     int interaction_target;
     bool paused;
+    bool map_open;
     bool flashlight;
     bool inside;
     bool on_tower;

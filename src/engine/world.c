@@ -269,7 +269,6 @@ static void tower_interior(Renderer *r,const Game *g) {
     beam(r,V(-2.0f,7.00f,33.84f),V(2.0f,7.00f,33.84f),0.045f,0x675943);
     beam(r,V(-2.0f,8.47f,33.84f),V(2.0f,8.47f,33.84f),0.045f,0x675943);
     beam(r,V(-2.0f,7.00f,33.84f),V(-2.0f,8.47f,33.84f),0.045f,0x675943);
-    beam(r,V(0.0f,7.00f,33.84f),V(0.0f,8.47f,33.84f),0.045f,0x675943);
     beam(r,V(2.0f,7.00f,33.84f),V(2.0f,8.47f,33.84f),0.045f,0x675943);
     box(r,0.0f,7.75f,38.47f,4.0f,1.55f,0.06f,0x1d2d30);
     box(r,0.0f,7.10f,37.40f,1.8f,0.18f,0.75f,0x45382b);
@@ -325,10 +324,10 @@ void world_render(Renderer *r,const Game *g) {
     }
 
     /* Moon fill, flashlight, warm windows and optional tower beacon. */
-    renderer_light(r,V(-7.0f,15.0f,28.0f),0.30f,0.42f,0.54f,0.75f);
+    renderer_light(r,V(-7.0f,15.0f,28.0f),1.15f,1.20f,1.28f,0.006f);
     if(g->scene==SCENE_PLAY && g->flashlight) {
         float fx=sinf(g->yaw),fz=cosf(g->yaw);
-        renderer_light(r,V(g->px+fx*1.4f,g->py-0.20f,g->pz+fz*1.4f),2.7f,2.55f,2.20f,0.70f);
+        renderer_light(r,V(g->px+fx*1.15f,g->py-0.12f,g->pz+fz*1.15f),24.0f,22.0f,19.0f,0.0025f);
     }
     if(g->scare_flash>0.0f) renderer_light(r,V(g->px,g->py,g->pz+1.0f),0.30f,0.02f,0.015f,0.45f);
     r->damage=0.0f;

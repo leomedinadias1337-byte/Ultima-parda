@@ -41,6 +41,7 @@ int main(void) {
     in.pad_a=true;
     game_update(&g,&in,1.0f/60.0f);
     CHECK(g.on_tower);
+    CHECK(g.yaw > 3.0f); /* climb faces the open observation windows */
 
     memset(&in,0,sizeof(in));
     g.px=0.0f; g.pz=36.1f;
@@ -59,6 +60,17 @@ int main(void) {
     in.pad_a=true;
     game_update(&g,&in,1.0f/60.0f);
     CHECK(g.scene==SCENE_END);
+
+    memset(&in,0,sizeof(in));
+    game_start(&g);
+    in.pressed[KEY_M]=true;
+    game_update(&g,&in,1.0f/60.0f);
+    CHECK(g.map_open);
+    memset(&in,0,sizeof(in)); in.down[KEY_W]=true;
+    { float oldz=g.pz; game_update(&g,&in,0.1f); CHECK(g.pz==oldz); }
+    memset(&in,0,sizeof(in)); in.pressed[KEY_M]=true;
+    game_update(&g,&in,1.0f/60.0f);
+    CHECK(!g.map_open);
 
     printf("Testes de progressao narrativa: PASS\n");
     return 0;

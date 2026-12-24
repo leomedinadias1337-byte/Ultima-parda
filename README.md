@@ -63,3 +63,8 @@ O projeto foi preparado para essa compilacao, mas **nao foi compilado nem execut
 - A saida termina com uma sequencia curta e roteirizada de direcao em primeira pessoa; nao ha simulador de conducao livre.
 - Audio ambiente e efeitos sao sintetizados; a saida nativa Xbox continua pendente.
 - Nao ha save/load.
+
+
+## Mapa e HUD
+
+Durante a exploração em primeira pessoa não há HUD textual fixo. Use **M** no teclado ou **Y** no controle para abrir/fechar o mapa e consultar o destino atual. Enquanto o mapa estiver aberto, o movimento e a interação ficam suspensos.

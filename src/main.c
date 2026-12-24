@@ -9,7 +9,7 @@
 static void print_help(const char *exe) {
     printf("TURNO DA CINZA\n\nUso: %s [opcao]\n", exe);
     printf("  --self-test          testa a progressao narrativa\n");
-    printf("  --snapshot ARQ       imagem PPM da cena atual\n");
+    printf("  --snapshot ARQ       imagem PPM da cena atual\n    --snapshot-map ARQ  imagem PPM do mapa durante o jogo\n    --snapshot-cabin ARQ imagem PPM da primeira pessoa na cabana\n    --snapshot-tower ARQ imagem PPM da primeira pessoa na torre\n");
 #ifndef SETE_XENON
     printf("  --audio ARQ          WAV com todos os efeitos de som (para conferir)\n");
     printf("  --bench N            tempo medio de N quadros (renderizacao)\n");
@@ -17,12 +17,15 @@ static void print_help(const char *exe) {
     printf("  --help               esta ajuda\n");
 }
 
-static bool make_snapshot(const char *path) {
+static bool make_snapshot(const char *path, int mode) {
     Renderer r;
     if (!renderer_init(&r, GAME_W, GAME_H)) return false;
     Game g;
     game_init(&g); game_start(&g);
-    g.elapsed = 18.0f; g.px = -7.0f; g.py = 2.2f; g.pz = -9.0f; g.yaw = 0.12f;
+    g.elapsed = 18.0f; g.px = 0.0f; g.py = 1.66f; g.pz = -2.0f; g.yaw = 0.0f;
+    if (mode == 1) g.map_open = true;
+    if (mode == 2) { g.inside=true; g.px=5.5f; g.py=1.62f; g.pz=21.2f; g.yaw=0.0f; }
+    if (mode == 3) { g.on_tower=true; g.px=0.0f; g.py=7.5f; g.pz=35.6f; g.yaw=PI_F; }
     game_render(&r, &g);
     renderer_flush(&r);
     bool ok = renderer_write_ppm(&r, path);
@@ -105,7 +108,14 @@ int main(int argc, char **argv) {
     }
     if (argc > 1 && strcmp(argv[1], "--snapshot") == 0) {
         const char *path = argc > 2 ? argv[2] : "preview.ppm";
-        bool ok = make_snapshot(path);
+        bool ok = make_snapshot(path, 0);
+        printf("Snapshot: %s (%s)\n", path, ok ? "OK" : "FALHOU");
+        return ok ? 0 : 1;
+    }
+    if (argc > 1 && (strcmp(argv[1], "--snapshot-map") == 0 || strcmp(argv[1], "--snapshot-cabin") == 0 || strcmp(argv[1], "--snapshot-tower") == 0)) {
+        int mode = strcmp(argv[1], "--snapshot-map") == 0 ? 1 : (strcmp(argv[1], "--snapshot-cabin") == 0 ? 2 : 3);
+        const char *path = argc > 2 ? argv[2] : "preview.ppm";
+        bool ok = make_snapshot(path, mode);
         printf("Snapshot: %s (%s)\n", path, ok ? "OK" : "FALHOU");
         return ok ? 0 : 1;
     }
