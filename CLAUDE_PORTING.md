@@ -10,5 +10,5 @@
   1. compilar com libXenon (DEVKITXENON ou o docker free60/libxenon) e conferir o ELF;
   2. rodar no console: FPS, controle, botao do meio;
   3. ligar a saida de som (`platform_audio_write`);
-  4. se nao der 60 FPS, usar 320x200 ou desligar o fish eye por padrao;
+  4. se nao der 60 FPS, usar 320x200 internos com escala para a saida;
   5. threads de hardware no renderizador.

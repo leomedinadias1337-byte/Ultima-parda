@@ -116,7 +116,7 @@ int main(void) {
     }
     CHECK(deaths>0);
 
-    /* 2 jogadores: 200 partidas com um controle; o controle sempre passa pela tela de passe */
+    /* 2 jogadores: 200 partidas com um controle; a camera corta para quem tem a vez */
     int vs_p1 = 0, vs_p2 = 0, passes = 0;
     for (int m=0;m<200;m++) {
         game_init(&g); g.rng = 7u + (uint32_t)m*104729u; g.versus = true; game_start(&g);
@@ -124,13 +124,14 @@ int main(void) {
         int step=0;
         for (;step<20000 && g.scene==SCENE_PLAY;step++) {
             memset(&in,0,sizeof(in));
+            int before = g.viewer;
             if (g.phase==PH_CHOOSE && step%5==0) g.cursor = step % (MAX_ITEMS+1);   /* explora os itens, sem travar o cursor */
             if (g.phase==PH_CHOOSE) { CHECK(g.turn == g.viewer); in.pad_a=true; }
-            else if (g.phase==PH_PASS) { passes++; in.pad_a=true; }
             else if (g.phase==PH_STEAL) { if (step%3==0) in.pad_a=true; else in.pad_b=true; }
             else if (g.phase==PH_AIM) { g.aim_target = (step&8)?YOU:DEALER; in.pad_a=true; }
             else if (g.phase==PH_WIN) { g.cursor=1; in.pad_a=true; }
             game_update(&g,&in,0.08f);
+            if (g.viewer != before) passes++;
             CHECK(g.phase != PH_DEALER);                       /* nao existe IA no 2 jogadores */
             for (int s=0;s<2;s++) CHECK(g.side[s].hp>=0 && g.side[s].hp<=g.side[s].max_hp);
         }
@@ -140,16 +141,12 @@ int main(void) {
     }
     CHECK(vs_p1>0 && vs_p2>0 && passes>0);
 
-    /* passe o controle: o segundo jogador ve a propria vez */
+    /* a vez passa e a camera corta na hora, sem tela de espera */
     game_init(&g); g.versus = true; game_start(&g);
     load(&g,0,0,0); g.phase = PH_AIM; g.aim_target = DEALER;
     press_a(&g);                                 /* atira no adversario (vazio) */
     CHECK(g.phase == PH_SHOT && g.turn == DEALER);
     wait(&g, 2.5f);
-    CHECK(g.phase == PH_PASS && g.viewer == YOU);
-    press_a(&g);                                 /* sem tempo: ainda nao */
-    CHECK(g.phase == PH_PASS);
-    wait(&g, 1.0f); press_a(&g);
     CHECK(g.phase == PH_CHOOSE && g.viewer == DEALER && g.turn == DEALER);
 
     /* final: descer com o premio e ver a sequencia ate o fim */
@@ -166,29 +163,27 @@ int main(void) {
     wait(&g, 8.0f); press_a(&g);
     CHECK(g.scene == SCENE_MENU);
 
-    /* olhar livre: o analogico gira a camera e o centro (X) volta */
+    /* olhar livre: o analogico esquerdo gira para os lados; o centro (X) volta */
     game_init(&g); game_start(&g);
     memset(&in,0,sizeof(in)); in.move_x = 1.0f;
     for (int i = 0; i < 40; i++) game_update(&g,&in,0.05f);
-    CHECK(g.look_yaw > 0.5f && g.look_yaw <= 1.6f);
+    CHECK(g.look_yaw > 1.0f && g.look_yaw <= 2.0f);
+    CHECK(g.look_pitch == 0.0f);                                              /* o esquerdo nao mexe na altura */
     memset(&in,0,sizeof(in)); in.pad_x = true; game_update(&g,&in,0.01f);
     CHECK(g.look_yaw == 0.0f && g.look_pitch == 0.0f);
 
-    /* renderizacao: fish eye deixa os cantos pretos e o centro com imagem */
+    /* atirar em si mesmo com bala: tela preta, e volta depois de 1 segundo */
     Renderer r;
     CHECK(renderer_init(&r,GAME_W,GAME_H));
     game_init(&g); game_start(&g);
-    g.fisheye = true;
+    load(&g,1,0,0); g.phase = PH_AIM; g.aim_target = YOU;
+    press_a(&g);                                 /* bala: o proprio jogador */
+    wait(&g, 1.4f);                              /* tiro em 0,9 s; a tela ainda esta preta */
+    CHECK(g.fired && g.blackout > 0.0f);
     game_render(&r,&g); renderer_flush(&r);
-    CHECK((r.pixels[0] & 0xffffffu) == 0);                                   /* canto: fora do circulo */
-    {   /* centro: a cena aparece (a regiao central nao e toda preta) */
-        int nz = 0, n = 0;
-        for (int y = r.ph/4; y < 3*r.ph/4; y++) for (int x = r.pw/4; x < 3*r.pw/4; x++, n++) nz += (r.pixels[(size_t)y*r.pw+x] & 0xffffffu) != 0;
-        CHECK(nz * 2 > n);
-    }
-    renderer_set_scale(&r, 2);
-    game_render(&r,&g); renderer_flush(&r);
-    CHECK((r.pixels[0] & 0xffffffu) == 0);
+    CHECK((r.pixels[(size_t)(r.ph/2)*r.pw + r.pw/2] & 0xffffffu) == 0);
+    wait(&g, 0.8f);
+    CHECK(g.blackout == 0.0f);
     renderer_destroy(&r);
 
     printf("Todos os testes passaram. (%d vitorias, %d derrotas; 2 jogadores: %d a %d)\n",wins,deaths,vs_p1,vs_p2);

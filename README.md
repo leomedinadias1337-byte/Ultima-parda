@@ -5,8 +5,7 @@ Num vagao do trem da noite, voce joga contra o Bilheteiro (1 jogador) ou contra 
 
 ## Modos
 - **Embarcar (1 jogador)**: 3 estacoes contra o Bilheteiro. Depois: dobrar ou descer. Descer leva ao final.
-- **2 jogadores**: um controle. Quando a vez passa, aparece a tela "PASSE O CONTROLE" (a mesa fica escura).
-  Ao apertar A, a camera vira para a primeira pessoa de quem tem a vez: os itens e a espingarda dele ficam do lado de perto.
+- **2 jogadores**: um controle. Quando a vez passa, a camera corta para a primeira pessoa de quem tem a vez, sem tela de espera.
   Quem perde todas as vidas perde a partida.
 
 ## Regras
@@ -37,12 +36,14 @@ O Bilheteiro (modo 1 jogador) usa so alguns itens: Cafe, Ferradura, Colete, Mono
 | Acao | PC | Xbox 360 |
 |---|---|---|
 | Escolher / menus | setas / WASD | direcional (itens); analogico esquerdo (menus) |
-| Olhar livre | - | analogico esquerdo ou direito |
+| Olhar para os lados | - | analogico esquerdo (lados); direito (lados e altura) |
 | Centralizar a visao | R | X |
-| Fish eye liga/desliga | F | Y |
 | Confirmar | E, Enter, Espaco | A |
 | Voltar | Q | B |
 | Menu do console | - | botao do meio: A continua, X vai para o inicio do Xbox, Y desliga |
+
+## Efeito de tiro
+Atirar em si mesmo com bala apaga a tela por 1 segundo e ela volta ao normal.
 
 ## Som
 Efeitos sintetizados em memoria (sem arquivos de audio): tiro, clique, item, dano, vitoria, derrota, passe de controle.

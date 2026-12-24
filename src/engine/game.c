@@ -34,7 +34,7 @@ static int rnd(Game *g, int n) {
 static void say(Game *g, const char *m) { snprintf(g->message, sizeof(g->message), "%s", m); g->message_timer = 2.6f; }
 static int lives_left(const Game *g) { int n = 0; for (int i = g->shell_pos; i < g->shell_count; i++) n += g->chamber[i]; return n; }
 
-void game_init(Game *g) { memset(g, 0, sizeof(*g)); g->rng = 0x9e3779b9u; g->fisheye = true; }
+void game_init(Game *g) { memset(g, 0, sizeof(*g)); g->rng = 0x9e3779b9u; }
 
 void game_new_load(Game *g) {
     int n = 2 + rnd(g, g->round == 0 && !g->endless && !g->versus ? 3 : 7);
@@ -65,13 +65,13 @@ static void start_round(Game *g) {
 }
 
 void game_start(Game *g) {
-    /* recomeca a partida mas mantem as escolhas do menu (2 jogadores, fish eye) */
+    /* recomeca a partida mas mantem a escolha do menu (2 jogadores) */
     uint32_t seed = g->rng ^ (uint32_t)(g->elapsed*1000.0f);
     float t = g->elapsed;
-    bool vs = g->versus, fish = g->fisheye;
+    bool vs = g->versus;
     game_init(g);
     g->rng = seed ? seed : 1u; g->elapsed = t; g->scene = SCENE_PLAY;
-    g->versus = vs; g->fisheye = fish;
+    g->versus = vs;
     start_round(g);
 }
 
@@ -137,9 +137,13 @@ static void settle(Game *g) {
     if (g->shell_pos >= g->shell_count) { game_new_load(g); return; }
     g->timer = 0; g->cursor = 0;
     if (g->versus) {
-        /* um controle: se a vez passou para o outro, tela de "passe o controle" */
-        if (g->turn != g->viewer) { g->phase = PH_PASS; audio_trigger(SFX_PASS); }
-        else g->phase = PH_CHOOSE;
+        /* um controle: a camera corta para o outro jogador, sem tela de espera */
+        if (g->turn != g->viewer) {
+            g->viewer = g->turn; g->look_yaw = g->look_pitch = 0;
+            say(g, g->turn == YOU ? "VEZ DO JOGADOR 1" : "VEZ DO JOGADOR 2");
+            audio_trigger(SFX_PASS);
+        }
+        g->phase = PH_CHOOSE;
         return;
     }
     g->phase = g->turn == YOU ? PH_CHOOSE : PH_DEALER;
@@ -329,6 +333,7 @@ void game_update(Game *g, const InputState *in, float dt) {
     }
     g->elapsed += dt;
     g->shake = sg_clampf(g->shake - dt*2.2f, 0, 1);
+    g->blackout = sg_clampf(g->blackout - dt, 0, 1);
     g->damage_fx = sg_clampf(g->damage_fx - dt*0.9f, 0, 1);
     g->flash_fx = sg_clampf(g->flash_fx - dt*6.0f, 0, 1);
     g->message_timer = sg_clampf(g->message_timer - dt, 0, 10);
@@ -357,13 +362,10 @@ void game_update(Game *g, const InputState *in, float dt) {
         return;
     }
     if (in->pressed[KEY_ESCAPE]) { g->paused = true; return; }
-    /* olhar livre: analogico esquerdo ou direito; X ou R recentra; Y ou F liga o fish eye */
-    if (in->pad_y || in->pressed[KEY_F]) g->fisheye = !g->fisheye;
+    /* olhar livre: analogico esquerdo move para os lados; direito move tudo; X ou R recentra */
     if (in->pad_x || in->pressed[KEY_R]) { g->look_yaw = 0; g->look_pitch = 0; }
-    if (g->phase != PH_PASS) {
-        g->look_yaw = sg_clampf(g->look_yaw + (in->move_x*2.6f + in->look_x*1.4f)*dt, -1.6f, 1.6f);   /* yaw positivo gira para a direita */
-        g->look_pitch = sg_clampf(g->look_pitch + (in->move_y*1.8f + in->look_y*1.0f)*dt, -0.55f, 0.45f);
-    }
+    g->look_yaw = sg_clampf(g->look_yaw + (in->move_x*3.0f + in->look_x*1.6f)*dt, -2.0f, 2.0f);   /* yaw positivo gira para a direita */
+    g->look_pitch = sg_clampf(g->look_pitch + in->look_y*1.0f*dt, -0.55f, 0.45f);
     g->timer += dt;
     Side *me = &g->side[g->turn], *foe = &g->side[!g->turn];
     switch (g->phase) {
@@ -407,7 +409,15 @@ void game_update(Game *g, const InputState *in, float dt) {
         if (g->timer > 1.3f) { if (check_end(g)) break; if (g->shell_pos >= g->shell_count) game_new_load(g); else { g->phase = g->after_item; g->timer = 0; g->cursor = 0; } }
         break;
     case PH_SHOT:
-        if (g->timer >= 0.9f && !g->fired) { g->fired = true; if (g->last_live) { g->shake = 1; g->flash_fx = 1; if (g->shot_target == g->viewer) g->damage_fx = 1; } }
+        if (g->timer >= 0.9f && !g->fired) {
+            g->fired = true;
+            if (g->last_live) {
+                g->shake = 1; g->flash_fx = 1;
+                if (g->shot_target == g->viewer) g->damage_fx = 1;
+                /* atirou em si mesmo com bala: a tela apaga por 1 segundo */
+                if (g->shot_target == g->shooter) g->blackout = 1.0f;
+            }
+        }
         if (g->timer > 2.3f) settle(g);
         break;
     case PH_DEALER:
@@ -415,14 +425,6 @@ void game_update(Game *g, const InputState *in, float dt) {
         break;
     case PH_ROUND:
         if (g->timer > 2.5f) { g->round++; start_round(g); }
-        break;
-    case PH_PASS:
-        if (ok && g->timer > 0.8f) {
-            g->viewer = g->turn;              /* o controle passa: a camera e do outro jogador */
-            g->look_yaw = g->look_pitch = 0;
-            g->phase = PH_CHOOSE; g->timer = 0; g->cursor = 0;
-            audio_trigger(SFX_UI);
-        }
         break;
     case PH_WIN:
         if (left || right) g->cursor = !g->cursor;
@@ -458,7 +460,13 @@ static Game view_for(const Game *g) {
 }
 
 void game_render(Renderer *r, const Game *g) {
-    renderer_set_fisheye(r, g->fisheye);
+    if (g->blackout > 0) {
+        /* apagao: escurece em 0,15 s, fica preto e volta em 0,15 s (total 1 s) */
+        float t = 1.0f - g->blackout;
+        float a = t < 0.15f ? t / 0.15f : (t > 0.85f ? (1.0f - t) / 0.15f : 1.0f);
+        renderer_blend(r, 0, 0, GAME_W, GAME_H, 0x000000, (int)(a * 256.0f));
+        return;
+    }
     Game view = view_for(g);
     /* quem segura a arma durante o tiro e quem atirou, mesmo que a vez ja tenha mudado */
     if (g->phase == PH_SHOT) view.turn = view.shooter;
@@ -533,15 +541,6 @@ void game_render(Renderer *r, const Game *g) {
     if (g->endless) { snprintf(b, sizeof(b), "X%d", g->streak + 1); renderer_text(r, 6, 5, b, 0xe0e0e0, 1); }
     else for (int i = 0; i < 3; i++) renderer_rect(r, 6 + i*8, 6, 5, 5, i <= g->round ? 0xe8e8e8 : 0x404040);
     if (g->message_timer > 0 && (g->phase != PH_SHOT || g->fired)) shadow_text(r, 17, g->message, 0xfff0d0, 1);
-    if (g->phase == PH_PASS) {
-        /* a mesa fica escura: o outro jogador nao ve as cartas e os itens */
-        renderer_blend(r, 0, 0, GAME_W, GAME_H, 0x000000, 250);
-        shadow_text(r, 80, "PASSE O CONTROLE", 0xf0f0f0, 2);
-        snprintf(b, sizeof(b), "VEZ DO JOGADOR %d", g->turn == YOU ? 1 : 2);
-        shadow_text(r, 112, b, 0xffffff, 1);
-        if (g->timer > 0.8f) shadow_text(r, 132, "APERTE A QUANDO ESTIVER PRONTO", 0x909090, 1);
-        return;
-    }
     if (g->phase == PH_LOAD) {
         panel(r, 62, 66, 196, 58);
         snprintf(b, sizeof(b), "%d REAIS   %d FALSOS", g->shown_live, g->shown_blank);

@@ -30,7 +30,7 @@ A API de audio do libXenon nao foi verificada aqui. Nao invente uma: confira no 
 - Medido no PC virtual: 640x400 internos, 11 a 19 ms por quadro. 960x600: cerca de 40 ms.
 - O Xenon tem um nucleo PowerPC por thread mais lento que este PC. Sem medir no console, nao ha como afirmar 60 FPS.
 - A resolucao muda sozinha (640x400 e 320x200) quando o quadro passa de 16 ms. RB troca a resolucao na mao.
-- O fish eye adiciona uma passagem de copia por pixel. Se o console nao der 60 FPS, o primeiro corte e desligar o fish eye (Y) ou ir para 320x200.
+- Fish eye e bloom foram removidos. Se o console nao der 60 FPS, o proximo corte e a resolucao interna (320x200 com escala para a saida).
 - Threads de hardware: `renderer_parallel` ainda e serial no Xenon. E o primeiro candidato a ganho depois que o build existir.
 
 ## Pontos de atencao

@@ -47,7 +47,6 @@ typedef struct {
     uint32_t *pixels;      /* 0x00RRGGBB */
     float *depth;
     uint32_t *normals;     /* normal empacotada + material */
-    uint32_t *bloom, *bloom_tmp;
     Vec3 camera;
     float yaw, pitch;
     int pw, ph, ss;
@@ -60,9 +59,6 @@ typedef struct {
     float damage, flash;   /* efeitos de tela 0..1 */
     unsigned int frame;
     uint32_t *vig;         /* vinheta pre-calculada */
-    uint32_t *scratch;     /* segundo quadro, usado pelo fish eye */
-    int32_t *fish;         /* fonte de cada pixel no fish eye (-1 = preto) */
-    bool fisheye;
 } Renderer;
 
 /* ---- jogo ---- */
@@ -93,7 +89,7 @@ typedef enum {
 } Item;
 
 typedef enum { SCENE_MENU = 0, SCENE_PLAY, SCENE_HELP, SCENE_DEAD, SCENE_FINISHED } Scene;
-typedef enum { PH_LOAD = 0, PH_CHOOSE, PH_AIM, PH_STEAL, PH_ITEM, PH_SHOT, PH_DEALER, PH_ROUND, PH_WIN, PH_PASS } Phase;
+typedef enum { PH_LOAD = 0, PH_CHOOSE, PH_AIM, PH_STEAL, PH_ITEM, PH_SHOT, PH_DEALER, PH_ROUND, PH_WIN } Phase;
 enum { YOU = 0, DEALER = 1 };
 
 typedef struct {
@@ -119,9 +115,10 @@ typedef struct {
     float timer, elapsed, shake, damage_fx, flash_fx, message_timer;
     bool fired, paused, quit_requested;
     uint32_t rng;
-    bool versus, coin, fisheye;   /* 2 jogadores (um controle), moeda ativa, fish eye */
+    bool versus, coin;            /* 2 jogadores (um controle), moeda ativa */
     int viewer, winner;           /* quem segura o controle; vencedor em 2 jogadores */
     float look_yaw, look_pitch;   /* olhar livre do analogico, em radianos */
+    float blackout;               /* 1..0: tela preta depois de atirar em si mesmo */
     char message[96];
 } Game;
 
@@ -156,7 +153,6 @@ extern void (*renderer_parallel)(RenderJob job);
 bool renderer_init(Renderer *r, int width, int height);
 void renderer_destroy(Renderer *r);
 void renderer_set_scale(Renderer *r, int ss);
-void renderer_set_fisheye(Renderer *r, bool on);
 void renderer_begin(Renderer *r, Vec3 camera, float yaw, float pitch);
 void renderer_flush(Renderer *r);
 void renderer_light(Renderer *r, Vec3 pos, float cr, float cg, float cb, float falloff);
