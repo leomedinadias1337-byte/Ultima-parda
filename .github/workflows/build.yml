@@ -1,7 +1,7 @@
 name: compilar-ultima-parada
 on:
   push:
-    branches: [main]
+    branches: [sete-fragmentos]
   workflow_dispatch:
 permissions:
   contents: write

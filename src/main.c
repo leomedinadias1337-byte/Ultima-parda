@@ -58,7 +58,8 @@ int main(int argc, char **argv) {
     double previous = platform_time();
     bool running = true;
 #ifdef SETE_XENON
-    bool guide_menu = false, rb_before = false;
+    bool guide_menu = false, rb_before = false, auto_res = true;
+    int busy = 0, idle = 0;
 #endif
     while (running) {
         InputState input;
@@ -68,7 +69,7 @@ int main(int argc, char **argv) {
         float dt = (float)(now - previous);
         previous = now;
 #ifdef SETE_XENON
-        if (input.pad_rb && !rb_before) renderer_set_scale(&renderer, renderer.ss == 2 ? 1 : 2);
+        if (input.pad_rb && !rb_before) { auto_res = false; renderer_set_scale(&renderer, renderer.ss == 2 ? 1 : 2); }
         rb_before = input.pad_rb;
         if (guide_menu) {
             if (input.pad_a || input.pad_b || input.pad_guide) guide_menu = false;
@@ -93,16 +94,23 @@ int main(int argc, char **argv) {
 #endif
         renderer_flush(&renderer);
         platform_present(&platform, renderer.pixels, renderer.pw, renderer.ph);
-#ifndef SETE_XENON
+#ifdef SETE_XENON
+        /* resolucao dinamica: cai rapido se perder 60 FPS, sobe com folga */
+        double work = platform_time() - now;
+        busy = work > 0.0162 ? busy + 1 : 0;
+        idle = work < 0.0060 ? idle + 1 : 0;
+        if (auto_res && busy > 10) renderer_set_scale(&renderer, 1);
+        if (auto_res && idle > 180) renderer_set_scale(&renderer, 2);
+#else
         /* PC fraco: reduz a resolucao interna em vez de travar */
         slow = platform_time() - now > 0.040 ? slow + 1 : 0;
         if (slow > 20 && renderer.ss > 2) renderer_set_scale(&renderer, 2);
 #endif
-        while (platform_time() - now < 1.0/30.0) {
+        while (platform_time() - now < 1.0/60.0) {
 #ifdef SETE_XENON
             platform_idle();
 #else
-            platform_sleep_ms(2);
+            platform_sleep_ms(1);
 #endif
         }
     }

@@ -18,5 +18,6 @@ O workflow .github/workflows/build.yml grava o xenon.elf no ramo `binario-ultima
 ## Pontos de atencao
 - O renderizador novo faz iluminacao por pixel e bloom: e mais pesado que o anterior.
   Medir FPS; RB alterna entre 640x400 e 320x200.
-- O bloom roda em um unico thread; e o primeiro candidato a otimizar ou desligar.
+- Bloom em 6 threads; loop limitado a 60 FPS; resolucao dinamica (640x400 / 320x200) ate apertar RB.
+- A imagem e ampliada para o modo de video do console; nao ha renderizacao interna em 1080p.
 - Conferir ordem de canais, pitch e flush do framebuffer.

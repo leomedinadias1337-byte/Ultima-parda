@@ -103,7 +103,7 @@ void platform_poll(Platform *p,InputState *in) {
     memset(in,0,sizeof(*in));
     struct controller_data_s c;
     memset(&c,0,sizeof(c));
-    for(int i=0;i<4;i++)usb_do_poll();
+    usb_do_poll();
     read_pads(&c);
     {
         struct controller_data_s old=s->previous;
@@ -138,21 +138,37 @@ void platform_poll(Platform *p,InputState *in) {
     }
 }
 
-static struct { XenonState *s; const uint32_t *px; int w, h; int xmap[1920]; } blit;
+static struct { XenonState *s; const uint32_t *px; int w, h, mapped_w; int xmap[1920]; uint32_t xtile[1920]; } blit;
 
 static void blit_job(int k) {
     XenonState *s=blit.s;
     uint32_t *fb=s->framebuffer;
     int width=s->width<1920?s->width:1920;
+    uint32_t line[1920] __attribute__((aligned(128)));
     /* blocos de 32 linhas: um thread nunca divide um tile com outro */
-    for(int y=0;y<s->height;y++) {
-        if((y>>5)%RENDER_STRIPES!=k)continue;
-        const uint32_t *src=blit.px+(size_t)((long long)y*blit.h/s->height)*(size_t)blit.w;
-        for(int x=0;x<width;x++) {
-            uint32_t c=src[blit.xmap[x]];
-            /* mesma ordem de canais do console_pset do libXenon */
-            fb[tiled_index(s->padded_width,x,y)]=(c<<24)|((c&0xff00u)<<8)|((c>>8)&0xff00u);
+    for(int top=k*32;top<s->height;top+=32*RENDER_STRIPES) {
+        int last=-1;
+        for(int y=top;y<top+32 && y<s->height;y++) {
+            int sy=y*blit.h/s->height;
+            if(sy!=last) { /* converte cada linha de origem uma vez so */
+                const uint32_t *src=blit.px+(size_t)sy*(size_t)blit.w;
+                for(int x=0;x<width;x++) {
+                    uint32_t c=src[blit.xmap[x]];
+                    line[x]=(c<<24)|((c&0xff00u)<<8)|((c>>8)&0xff00u);
+                }
+                last=sy;
+            }
+            uint32_t base=(uint32_t)((y>>5)*32*s->padded_width + ((y&1)<<2) + (((y&31)>>1)<<6));
+            uint32_t flip=(uint32_t)((y&8)<<2);
+            int x=0;
+            for(;x+4<=width;x+=4) { /* 4 pixels vizinhos sao contiguos no tile */
+                uint32_t *d=fb+base+(blit.xtile[x]^flip);
+                d[0]=line[x];d[1]=line[x+1];d[2]=line[x+2];d[3]=line[x+3];
+            }
+            for(;x<width;x++) fb[base+(blit.xtile[x]^flip)]=line[x];
         }
+        /* cada thread descarrega o proprio bloco do cache */
+        memdcbst(fb+(size_t)top*(size_t)s->padded_width,(size_t)s->padded_width*32u*4u);
     }
 }
 
@@ -160,9 +176,14 @@ void platform_present(Platform *p,const uint32_t *pixels,int width,int height) {
     if(!p||!p->initialized||!pixels||width<=0||height<=0)return;
     XenonState *s=(XenonState*)p->opaque;
     blit.s=s;blit.px=pixels;blit.w=width;blit.h=height;
-    for(int x=0;x<s->width && x<1920;x++)blit.xmap[x]=(int)((long long)x*width/s->width);
+    if(blit.mapped_w!=width) { /* tabelas so mudam com a resolucao */
+        for(int x=0;x<s->width && x<1920;x++) {
+            blit.xmap[x]=x*width/s->width;
+            blit.xtile[x]=(uint32_t)(((x>>5)<<10) + (x&3) + (((x&31)>>2)<<3));
+        }
+        blit.mapped_w=width;
+    }
     renderer_parallel(blit_job);
-    memdcbst(s->framebuffer,(size_t)s->padded_width*(size_t)s->padded_height*4u);
 }
 
 double platform_time(void) {

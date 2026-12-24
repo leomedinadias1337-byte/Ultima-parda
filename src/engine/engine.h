@@ -58,6 +58,7 @@ typedef struct {
     float shadow_y;        /* altura do tampo que recebe sombras */
     float damage, flash;   /* efeitos de tela 0..1 */
     unsigned int frame;
+    uint32_t *vig;         /* vinheta pre-calculada */
 } Renderer;
 
 /* ---- jogo ---- */
