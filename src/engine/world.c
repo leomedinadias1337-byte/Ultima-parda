@@ -274,6 +274,24 @@ static void tower_interior(Renderer *r,const Game *g) {
     box(r,0.0f,7.10f,37.40f,1.8f,0.18f,0.75f,0x45382b);
     box(r,0.0f,7.46f,37.43f,0.86f,0.46f,0.42f,0x272b2a);
     box(r,0.0f,7.49f,37.20f,0.62f,0.24f,0.025f,g->tower_checked?0x8c9c7b:0x4a5c57);
+    /* Busy but believable lookout workspace: practical ranger equipment, not VFX. */
+    box(r,-1.35f,7.18f,37.30f,0.72f,0.12f,0.55f,0x5b4935); /* side desk */
+    box(r,-1.58f,7.42f,37.15f,0.24f,0.34f,0.28f,0x292e2c); /* radio */
+    box(r,-1.58f,7.63f,37.12f,0.12f,0.06f,0.08f,0xb18b55);
+    beam(r,V(-1.58f,7.60f,37.10f),V(-1.48f,7.95f,37.10f),0.012f,0x77766b);
+    box(r,1.28f,7.18f,37.28f,0.88f,0.10f,0.62f,0x51402f); /* map table */
+    box(r,1.28f,7.245f,37.28f,0.64f,0.012f,0.42f,0xb4a17a);
+    box(r,1.28f,7.26f,37.28f,0.48f,0.014f,0.28f,0x697b62); /* folded map */
+    box(r,-1.78f,8.05f,38.42f,0.42f,0.46f,0.035f,0x6a5238); /* wall cabinet */
+    box(r,-1.78f,8.05f,38.395f,0.34f,0.36f,0.02f,0x343a34);
+    box(r,1.68f,8.02f,38.42f,0.42f,0.48f,0.035f,0x6a5238);
+    box(r,1.68f,8.02f,38.395f,0.34f,0.38f,0.02f,0x39423a);
+    box(r,0.0f,8.40f,38.40f,1.45f,0.42f,0.035f,0x594936); /* notice board */
+    box(r,0.0f,8.40f,38.375f,1.30f,0.30f,0.018f,0x9a8967);
+    for(int i=0;i<4;i++) box(r,-0.45f+i*0.30f,8.40f,38.35f,0.16f,0.20f,0.012f,(i&1)?0x596b57:0x8a7757);
+    box(r,0.82f,6.95f,36.95f,0.48f,0.16f,0.42f,0x3e3930); /* stool */
+    beam(r,V(0.65f,6.85f,36.80f),V(0.65f,6.55f,36.80f),0.035f,0x393a35);
+    beam(r,V(0.99f,6.85f,36.80f),V(0.99f,6.55f,36.80f),0.035f,0x393a35);
 }
 
 static void figure(Renderer *r,const Game *g) {
@@ -327,7 +345,7 @@ void world_render(Renderer *r,const Game *g) {
     renderer_light(r,V(-7.0f,15.0f,28.0f),1.15f,1.20f,1.28f,0.006f);
     if(g->scene==SCENE_PLAY && g->flashlight) {
         float fx=sinf(g->yaw),fz=cosf(g->yaw);
-        renderer_light(r,V(g->px+fx*1.15f,g->py-0.12f,g->pz+fz*1.15f),24.0f,22.0f,19.0f,0.0025f);
+        renderer_light(r,V(g->px+fx*0.45f,g->py-0.10f,g->pz+fz*0.45f),6.4f,6.0f,5.4f,0.1800f);
     }
     if(g->scare_flash>0.0f) renderer_light(r,V(g->px,g->py,g->pz+1.0f),0.30f,0.02f,0.015f,0.45f);
     r->damage=0.0f;

@@ -6,11 +6,7 @@
 #define GAME_W 320
 #define GAME_H 200
 #ifndef RENDER_SS
-#ifdef SETE_XENON
 #define RENDER_SS 2
-#else
-#define RENDER_SS 3
-#endif
 #endif
 #define RENDER_STRIPES 6
 #define PI_F 3.14159265358979323846f

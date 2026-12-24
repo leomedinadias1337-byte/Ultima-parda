@@ -432,32 +432,19 @@ static void frame_job(int k) {
     shade_rows(r, k);
 }
 
-/* vinheta, granulado e efeitos de tela */
+/* Pos-processamento leve: preserva as cores naturais e evita granulado/vinheta caros. */
 static void post_job(int k) {
     Renderer *r = job_r;
-    int dmg = (int)(r->damage*256), fl = (int)(r->flash*256);
+    int fl = (int)(r->flash*256.0f);
     FOR_ROWS(y, k, 0, r->ph-1) {
         uint32_t *row = r->pixels + (size_t)y*r->pw;
-        const uint32_t *vg = r->vig + (size_t)y*r->pw;
         for (int x = 0; x < r->pw; x++) {
-            int v = (int)(vg[x] >> 16);
             uint32_t c = row[x];
-            unsigned int h = ((unsigned)x*1973u + (unsigned)y*9277u + r->frame*26699u);
-            int n = (int)(((h ^ (h>>7))*0x45d9f3bu)>>13 & 7) - 3;
-            int cr = ((((int)CR(c)*200 >> 8))*v >> 8) + n;
-            int cg = ((((int)CG(c)*200 >> 8))*v >> 8) + n;
-            int cb = ((((int)CB(c)*200 >> 8))*v >> 8) + n;
-            /* preto e branco contrastado, com um resto de vermelho */
-            int lum = (cr*77 + cg*150 + cb*29) >> 8;
-            int red = cr - (cg > cb ? cg : cb); red = red > 40 ? (red-40)/2 : 0;
-            lum += ((lum-96)*40) >> 8; cr = lum + red; cg = lum - red/4; cb = lum - red/4;
-            { int s = r->ss, w = 2*s - 1;
-#define SEL(X,Y) ((X) >= 0 && (Y) >= 0 && (X) < r->pw && (Y) < r->ph && (r->normals[(size_t)(Y)*r->pw+(X)] >> 26 & 1))
-              if (has_sel && x >= sx0-4 && x <= sx1+4 && y >= sy0-4 && y <= sy1+4 && !SEL(x,y)) {
-                  if (SEL(x-w,y) || SEL(x+w,y) || SEL(x,y-w) || SEL(x,y+w)) cr = cg = cb = 245;
-                  else if (SEL(x-2*w,y-2*w)) { cr /= 4; cg /= 4; cb /= 4; }
-              } }
-            if (dmg) { int e = (int)((vg[x] & 0xffffu)*(unsigned)dmg >> 8); if (e > 256) e = 256; cr += (200-cr)*e >> 8; cg -= cg*e >> 8; cb -= cb*e >> 8; }
+            int cr = (int)CR(c), cg = (int)CG(c), cb = (int)CB(c);
+            /* subtle warm film response; no monochrome conversion or animated grain */
+            cr = cr + ((cr-96)*8 >> 8);
+            cg = cg + ((cg-96)*4 >> 8);
+            cb = cb + ((cb-96)*2 >> 8);
             if (fl) { cr += (255-cr)*fl >> 8; cg += (235-cg)*fl >> 8; cb += (190-cb)*fl >> 8; }
             row[x] = RGB(cr<0?0:cr>255?255:cr, cg<0?0:cg>255?255:cg, cb<0?0:cb>255?255:cb);
         }
