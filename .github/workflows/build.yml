@@ -1,7 +1,7 @@
 name: compilar-sete-fragmentos
 on:
   push:
-    branches: [sete-fragmentos]
+    branches: [sete-producao-corrigido]
   workflow_dispatch:
 permissions:
   contents: write
@@ -16,10 +16,10 @@ jobs:
           name: SeteFragmentos
           path: build/xenon/sete_fragmentos.elf32
           if-no-files-found: error
-      - name: Guardar xenon.elf no ramo binario-sete
+      - name: Guardar xenon.elf no ramo binario-sete-producao-corrigido
         run: |
           mkdir /tmp/bin && cp build/xenon/sete_fragmentos.elf32 /tmp/bin/xenon.elf && cd /tmp/bin
-          git init -q -b binario-sete
+          git init -q -b binario-sete-producao-corrigido
           git add xenon.elf
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "xenon.elf de $GITHUB_SHA"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" binario-sete
+          git push -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" binario-sete-producao-corrigido
