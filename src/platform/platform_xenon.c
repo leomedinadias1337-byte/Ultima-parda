@@ -131,8 +131,8 @@ void platform_poll(Platform *p,InputState *in) {
         in->pressed[KEY_ESCAPE]=in->pad_start;
         /* o analogico tambem navega nos menus */
         bool su=in->move_y>0.6f, sd=in->move_y<-0.6f;
-        if(su&&!s->stick_up)in->pressed[KEY_UP]=true;
-        if(sd&&!s->stick_down)in->pressed[KEY_DOWN]=true;
+        in->nav_up=su&&!s->stick_up;
+        in->nav_down=sd&&!s->stick_down;
         s->stick_up=su;s->stick_down=sd;
         s->previous=c;s->have_previous=true;
     }
@@ -200,3 +200,7 @@ void platform_shutdown(Platform *p) {
 
 void platform_reboot(void) { xenon_smc_power_reboot(); for(;;){} }
 void platform_power_off(void) { xenon_smc_power_shutdown(); for(;;){} }
+
+/* Saida de som do Xenon NAO implementada: a API de audio do libXenon nao foi verificada aqui.
+   Os efeitos e a mistura ja existem em engine/audio.c; falta so entregar o buffer ao hardware. */
+void platform_audio_write(const int16_t *samples, int n) { (void)samples; (void)n; }

@@ -197,3 +197,6 @@ void platform_shutdown(Platform *p) {
     }
     memset(p,0,sizeof(*p));
 }
+
+/* Sem saida de som no PC ainda: o buffer e gerado (--audio) mas nao toca aqui. */
+void platform_audio_write(const int16_t *samples, int n) { (void)samples; (void)n; }

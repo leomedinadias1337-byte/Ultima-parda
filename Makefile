@@ -1,7 +1,7 @@
 APP := ultima_parada
 CC ?= cc
 BUILD_DIR := build
-SRC := src/main.c src/engine/renderer.c src/engine/font.c src/engine/world.c src/engine/game.c src/platform/platform_x11.c src/platform/threads_posix.c
+SRC := src/main.c src/engine/renderer.c src/engine/font.c src/engine/world.c src/engine/game.c src/engine/audio.c src/platform/platform_x11.c src/platform/threads_posix.c
 OBJ := $(patsubst src/%.c,$(BUILD_DIR)/%.o,$(SRC))
 CFLAGS ?= -O3 -ffast-math -std=c99 -Wall -Wextra -Wpedantic
 CFLAGS += -Isrc -D_POSIX_C_SOURCE=199309L
@@ -23,7 +23,7 @@ $(BUILD_DIR)/%.o: src/%.c
 
 -include $(OBJ:.o=.d)
 
-$(BUILD_DIR)/test_game: tests/test_game.c src/engine/game.c src/engine/world.c src/engine/renderer.c src/engine/font.c
+$(BUILD_DIR)/test_game: tests/test_game.c src/engine/game.c src/engine/audio.c src/engine/world.c src/engine/renderer.c src/engine/font.c
 	@mkdir -p $(BUILD_DIR)
 	$(CC) $(CFLAGS) -DSETE_TEST -o $@ $^ -lm
 
@@ -36,7 +36,7 @@ snapshot: $(BUILD_DIR)/$(APP)
 
 sanitize:
 	@mkdir -p $(BUILD_DIR)/sanitize
-	$(CC) -O1 -g -std=c99 -Wall -Wextra -Wpedantic -fsanitize=address,undefined -fno-omit-frame-pointer -Isrc -D_POSIX_C_SOURCE=199309L -o $(BUILD_DIR)/sanitize/game_test tests/test_game.c src/engine/game.c src/engine/world.c src/engine/renderer.c src/engine/font.c -lm
+	$(CC) -O1 -g -std=c99 -Wall -Wextra -Wpedantic -fsanitize=address,undefined -fno-omit-frame-pointer -Isrc -D_POSIX_C_SOURCE=199309L -o $(BUILD_DIR)/sanitize/game_test tests/test_game.c src/engine/game.c src/engine/audio.c src/engine/world.c src/engine/renderer.c src/engine/font.c -lm
 	ASAN_OPTIONS=detect_leaks=1 ./$(BUILD_DIR)/sanitize/game_test
 
 help:

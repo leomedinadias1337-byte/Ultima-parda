@@ -54,6 +54,26 @@ static void build_vignette(Renderer *r) {
     }
 }
 
+/* Fish eye: cada pixel de saida le um pixel de origem mais afastado do centro
+   (distorcao de barril). Fora do circulo fica preto. Calculado uma vez por resolucao. */
+#define FISH_K 0.30f
+static void build_fish(Renderer *r) {
+    float asp = (float)r->ph / (float)r->pw;
+    for (int y = 0; y < r->ph; y++) for (int x = 0; x < r->pw; x++) {
+        float u = ((float)x + 0.5f) / (float)r->pw * 2.0f - 1.0f;
+        float v = (((float)y + 0.5f) / (float)r->ph * 2.0f - 1.0f) * asp;
+        float q = u*u + v*v;
+        int32_t src = -1;
+        if (q <= 1.0f) {
+            float k = 1.0f + FISH_K * q;
+            float sx = (u*k*0.5f + 0.5f) * (float)r->pw, sy = (v*k/asp*0.5f + 0.5f) * (float)r->ph;
+            int ix = (int)floorf(sx), iy = (int)floorf(sy);
+            if (ix >= 0 && iy >= 0 && ix < r->pw && iy < r->ph) src = iy * r->pw + ix;
+        }
+        r->fish[(size_t)y * r->pw + x] = src;
+    }
+}
+
 bool renderer_init(Renderer *r, int width, int height) {
     if (!r || width < 64 || height < 48 || width > 640 || height > 400) return false;
     memset(r, 0, sizeof(*r));
@@ -66,7 +86,9 @@ bool renderer_init(Renderer *r, int width, int height) {
     r->bloom = malloc(n / 16 * sizeof(uint32_t) + 64);
     r->bloom_tmp = malloc(n / 16 * sizeof(uint32_t) + 64);
     r->vig = malloc(n * sizeof(uint32_t));
-    if (!r->vig || !r->pixels || !r->depth || !r->normals || !r->bloom || !r->bloom_tmp) { renderer_destroy(r); return false; }
+    r->scratch = calloc(n, sizeof(uint32_t));
+    r->fish = malloc(n * sizeof(int32_t));
+    if (!r->vig || !r->scratch || !r->fish || !r->pixels || !r->depth || !r->normals || !r->bloom || !r->bloom_tmp) { renderer_destroy(r); return false; }
     for (int i = 0; i < LUT_SIZE; i++) {
         float v = (float)i / 256.0f;
         float a = v * (2.51f * v + 0.03f) / (v * (2.43f * v + 0.59f) + 0.14f);
@@ -74,12 +96,14 @@ bool renderer_init(Renderer *r, int width, int height) {
     }
     for (int i = 0; i < 256; i++) { snorm[i] = (i-128)*(1.0f/127.0f); }
     build_vignette(r);
+    build_fish(r);
     return true;
 }
 
 void renderer_destroy(Renderer *r) {
     if (!r) return;
     free(r->pixels); free(r->depth); free(r->normals); free(r->bloom); free(r->bloom_tmp); free(r->vig);
+    free(r->scratch); free(r->fish);
     memset(r, 0, sizeof(*r));
     tri_count = 0; pending = false;
 }
@@ -88,7 +112,10 @@ void renderer_set_scale(Renderer *r, int ss) {
     if (ss < 1 || ss > RENDER_SS || ss == r->ss) return;
     r->ss = ss; r->pw = r->width * ss; r->ph = r->height * ss;
     build_vignette(r);
+    build_fish(r);
 }
+
+void renderer_set_fisheye(Renderer *r, bool on) { if (r) r->fisheye = on; }
 
 static Vec3 rotate(Vec3 d) {
     float lx = d.x * cy_ - d.z * sy_, lz = d.x * sy_ + d.z * cy_;
@@ -432,6 +459,17 @@ static void frame_job(int k) {
     shade_rows(r, k);
 }
 
+static void fish_job(int k) {
+    Renderer *r = job_r;
+    FOR_ROWS(y, k, 0, r->ph-1) {
+        size_t o = (size_t)y * r->pw;
+        for (int x = 0; x < r->pw; x++) {
+            int32_t s = r->fish[o+x];
+            r->scratch[o+x] = s >= 0 ? r->pixels[s] : 0;
+        }
+    }
+}
+
 /* bloom (1/4 da resolucao), vinheta, granulado e efeitos de tela */
 static void post_job(int k) {
     Renderer *r = job_r;
@@ -446,9 +484,9 @@ static void post_job(int k) {
             uint32_t c = row[x], g = b[x/4 < bw ? x/4 : bw-1];
             unsigned int h = ((unsigned)x*1973u + (unsigned)y*9277u + r->frame*26699u);
             int n = (int)(((h ^ (h>>7))*0x45d9f3bu)>>13 & 7) - 3;
-            int cr = (((int)CR(c) + (int)CR(g))*v >> 8) + n;
-            int cg = (((int)CG(c) + (int)CG(g))*v >> 8) + n;
-            int cb = (((int)CB(c) + (int)CB(g))*v >> 8) + n;
+            int cr = ((((int)CR(c)*200 >> 8) + (int)CR(g))*v >> 8) + n;
+            int cg = ((((int)CG(c)*200 >> 8) + (int)CG(g))*v >> 8) + n;
+            int cb = ((((int)CB(c)*200 >> 8) + (int)CB(g))*v >> 8) + n;
             /* preto e branco contrastado, com um resto de vermelho */
             int lum = (cr*77 + cg*150 + cb*29) >> 8;
             int red = cr - (cg > cb ? cg : cb); red = red > 40 ? (red-40)/2 : 0;
@@ -471,7 +509,7 @@ static void bright_job(int k) {
     int bw = r->pw/4, bh = r->ph/4;
     FOR_ROWS(y, k, 0, bh-1) for (int x = 0; x < bw; x++) {
         uint32_t c = r->pixels[(size_t)(y*4+1)*r->pw + x*4+1];
-        int cr = (int)CR(c)-170, cg = (int)CG(c)-170, cb = (int)CB(c)-170;
+        int cr = (int)CR(c)-150, cg = (int)CG(c)-150, cb = (int)CB(c)-150;
         r->bloom[(size_t)y*bw+x] = RGB(cr>0?cr*2:0, cg>0?cg*2:0, cb>0?cb*2:0);
     }
 }
@@ -503,6 +541,10 @@ void renderer_flush(Renderer *r) {
     renderer_parallel(blur_h_job);
     renderer_parallel(blur_v_job);
     renderer_parallel(post_job);
+    if (r->fisheye) {
+        renderer_parallel(fish_job);
+        uint32_t *t = r->pixels; r->pixels = r->scratch; r->scratch = t;   /* o quadro warpado vira o atual */
+    }
     tri_count = 0;
 }
 

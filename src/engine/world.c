@@ -214,6 +214,49 @@ static void item_model(Renderer *r, Item it, float x, float y, float z) {
         r->material = MAT_METAL | item_sel; cyl(r, V(x,y,z), V(x,y+0.16f,z), 0.14f, 0.14f, 0x6a7a58);
         cyl(r, V(x,y+0.16f,z), V(x,y+0.19f,z), 0.15f, 0.12f, 0x808c70);
         box(r, x, y+0.22f, z, 0.12f, 0.025f, 0.03f, 0x707070); break;
+    case IT_VEST:    /* colete de couro com faixas */
+        box(r, x, y+0.11f, z, 0.26f, 0.2f, 0.16f, 0x5a3a24);
+        box(r, x, y+0.11f, z+0.085f, 0.05f, 0.2f, 0.01f, 0x8a6a40);
+        box(r, x-0.1f, y+0.2f, z, 0.07f, 0.04f, 0.14f, 0x3a2418); break;
+    case IT_MIRROR:  /* espelho de mao: disco prateado com cabo */
+        r->material = MAT_METAL | item_sel; cyl(r, V(x,y+0.02f,z), V(x,y+0.16f,z), 0.02f, 0.02f, 0x7a6a50);
+        cyl(r, V(x,y+0.18f,z), V(x,y+0.19f,z), 0.13f, 0.13f, 0xc8ccd4); break;
+    case IT_CHARM:   /* amuleto: pedra verde com corrente */
+        r->material = MAT_METAL | item_sel;
+        for (int i = 0; i < 4; i++) renderer_ellipsoid(r, V(x+cosf(i*1.57f)*0.06f,y+0.22f+sinf(i*1.57f)*0.05f,z), V(0.012f,0.012f,0.012f), 0xb89150);
+        renderer_ellipsoid(r, V(x,y+0.09f,z), V(0.07f,0.09f,0.05f), 0x2f7a52); break;
+    case IT_CLOCK:   /* relogio de bolso */
+        r->material = MAT_METAL | item_sel; cyl(r, V(x,y,z), V(x,y+0.05f,z), 0.13f, 0.13f, 0xb89150);
+        cyl(r, V(x,y+0.05f,z), V(x,y+0.06f,z), 0.11f, 0.11f, 0xe8e0c8);
+        cyl(r, V(x,y+0.061f,z), V(x,y+0.14f,z+0.0f), 0.006f, 0.006f, 0x202020);
+        cyl(r, V(x,y+0.061f,z), V(x+0.06f,y+0.061f,z), 0.006f, 0.006f, 0x202020); break;
+    case IT_COUNTER: /* contador: caixa com mostrador */
+        box(r, x, y+0.08f, z, 0.24f, 0.16f, 0.12f, 0x3a3a40);
+        r->material = MAT_GLOW; box(r, x, y+0.12f, z+0.062f, 0.14f, 0.06f, 0.01f, 0x3ad0a0);
+        r->material = item_sel; break;
+    case IT_HORSESHOE: /* ferradura: arco de cilindros */
+        r->material = MAT_METAL | item_sel;
+        for (int i = 0; i < 7; i++) { float a = PI_F*(0.15f + i*0.14f), b = PI_F*(0.15f + (i+1)*0.14f);
+            cyl(r, V(x+cosf(a)*0.13f,y+0.03f,z+sinf(a)*0.13f), V(x+cosf(b)*0.13f,y+0.03f,z+sinf(b)*0.13f), 0.022f, 0.022f, 0xa8a8b0); }
+        break;
+    case IT_COIN:    /* moeda: disco dourado */
+        r->material = MAT_METAL | item_sel; cyl(r, V(x,y,z), V(x,y+0.03f,z), 0.12f, 0.12f, 0xd8b050);
+        cyl(r, V(x,y+0.031f,z), V(x,y+0.032f,z), 0.07f, 0.07f, 0xe8cc70); break;
+    case IT_RUM:     /* garrafa */
+        cyl(r, V(x,y,z), V(x,y+0.16f,z), 0.07f, 0.07f, 0x4a2010);
+        cyl(r, V(x,y+0.16f,z), V(x,y+0.26f,z), 0.03f, 0.03f, 0x4a2010);
+        cyl(r, V(x,y+0.09f,z), V(x,y+0.12f,z), 0.072f, 0.072f, 0xc8a040); break;
+    case IT_SWAP:    /* duas setas em sentidos opostos */
+        r->material = MAT_METAL | item_sel;
+        cyl(r, V(x-0.1f,y+0.04f,z+0.04f), V(x+0.1f,y+0.04f,z+0.04f), 0.018f, 0.018f, 0x90a0b0);
+        cyl(r, V(x+0.1f,y+0.04f,z-0.04f), V(x-0.1f,y+0.04f,z-0.04f), 0.018f, 0.018f, 0xb09070);
+        cyl(r, V(x+0.1f,y+0.04f,z+0.04f), V(x+0.16f,y+0.04f,z+0.04f), 0.04f, 0.001f, 0x90a0b0); break;
+    case IT_STAPLE:  /* grampo com um cartucho preso */
+        r->material = MAT_METAL | item_sel;
+        box(r, x, y+0.03f, z, 0.2f, 0.03f, 0.04f, 0x9aa0a8);
+        box(r, x-0.1f, y+0.05f, z, 0.03f, 0.05f, 0.04f, 0x9aa0a8);
+        box(r, x+0.1f, y+0.05f, z, 0.03f, 0.05f, 0.04f, 0x9aa0a8);
+        box(r, x, y+0.08f, z, 0.05f, 0.05f, 0.05f, 0xb01818); break;
     default: break;
     }
     r->material = MAT_MATTE;
@@ -261,7 +304,7 @@ void world_render(Renderer *r, const Game *g) {
     adt = sg_clampf(t-last, 0.001f, 0.08f); last = t;
     push = ease(push, g->phase == PH_AIM || g->phase == PH_SHOT ? 0.28f : 0.0f, 3);
     Vec3 cam = V((menu ? -1.15f + sinf(t*0.25f)*0.2f : sway) + jolt, 3.05f + sinf(t*5.3f)*0.004f + jolt*0.6f, -3.25f + (menu ? 0 : push));
-    renderer_begin(r, cam, 0.0f, -0.36f);
+    renderer_begin(r, cam, g->look_yaw, -0.36f + g->look_pitch);
     r->shadow_y = TOP;
     float swing = sinf(t*1.1f)*0.16f;
     float flick = 1.0f + sinf(t*23)*0.015f + (fmodf(t,7.3f) < 0.09f || fmodf(t,11.9f) < 0.06f ? -0.55f : sinf(t*7.7f)*0.025f);

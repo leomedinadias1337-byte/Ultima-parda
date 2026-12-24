@@ -33,6 +33,7 @@ typedef struct {
     float mouse_dx, mouse_dy, move_x, move_y, look_x, look_y;
     bool pad_a, pad_b, pad_x, pad_y, pad_start, pad_back, pad_guide;
     bool pad_lb, pad_rb, pad_lt, pad_rt;
+    bool nav_up, nav_down;   /* analogico esquerdo: so navega nos menus, nao escolhe itens */
 } InputState;
 
 typedef enum { MAT_MATTE = 0, MAT_METAL, MAT_GLOW, MAT_SELECT = 4 } Material;
@@ -59,6 +60,9 @@ typedef struct {
     float damage, flash;   /* efeitos de tela 0..1 */
     unsigned int frame;
     uint32_t *vig;         /* vinheta pre-calculada */
+    uint32_t *scratch;     /* segundo quadro, usado pelo fish eye */
+    int32_t *fish;         /* fonte de cada pixel no fish eye (-1 = preto) */
+    bool fisheye;
 } Renderer;
 
 /* ---- jogo ---- */
@@ -75,11 +79,21 @@ typedef enum {
     IT_COMPASS,   /* inverte o cartucho atual */
     IT_GLOVE,     /* rouba e usa um item */
     IT_LUNCH,     /* 50%: +2 ou -1 */
+    IT_VEST,      /* COLETE: absorve 1 de dano do proximo golpe */
+    IT_MIRROR,    /* ESPELHO: o proximo tiro contra voce volta a quem atirou */
+    IT_CHARM,     /* AMULETO: embaralha os cartuchos que ainda faltam */
+    IT_CLOCK,     /* RELOGIO: o proximo tiro seu nao passa a vez */
+    IT_COUNTER,   /* CONTADOR: revela quantos reais restam */
+    IT_HORSESHOE, /* FERRADURA: +1 de vida maxima e +1 de vida */
+    IT_COIN,      /* MOEDA: o proximo tiro vai para quem a moeda escolher */
+    IT_RUM,       /* RUM: +2 de vida, mas a mao treme: o proximo tiro e seu */
+    IT_SWAP,      /* TROCA: troca sua vida pela do adversario, se for menor */
+    IT_STAPLE,    /* GRAMPO: tira um cartucho real da arma */
     IT_COUNT
 } Item;
 
 typedef enum { SCENE_MENU = 0, SCENE_PLAY, SCENE_HELP, SCENE_DEAD, SCENE_FINISHED } Scene;
-typedef enum { PH_LOAD = 0, PH_CHOOSE, PH_AIM, PH_STEAL, PH_ITEM, PH_SHOT, PH_DEALER, PH_ROUND, PH_WIN } Phase;
+typedef enum { PH_LOAD = 0, PH_CHOOSE, PH_AIM, PH_STEAL, PH_ITEM, PH_SHOT, PH_DEALER, PH_ROUND, PH_WIN, PH_PASS } Phase;
 enum { YOU = 0, DEALER = 1 };
 
 typedef struct {
@@ -87,6 +101,7 @@ typedef struct {
     Item items[MAX_ITEMS];
     int skip;                 /* 0 livre, 1 vai perder, 2 acabou de perder */
     int known[MAX_SHELLS];    /* 0 ?, 1 real, 2 falso */
+    bool vest, mirror, extra, tremor;   /* efeitos de itens ativos */
 } Side;
 
 typedef struct {
@@ -104,6 +119,9 @@ typedef struct {
     float timer, elapsed, shake, damage_fx, flash_fx, message_timer;
     bool fired, paused, quit_requested;
     uint32_t rng;
+    bool versus, coin, fisheye;   /* 2 jogadores (um controle), moeda ativa, fish eye */
+    int viewer, winner;           /* quem segura o controle; vencedor em 2 jogadores */
+    float look_yaw, look_pitch;   /* olhar livre do analogico, em radianos */
     char message[96];
 } Game;
 
@@ -127,11 +145,18 @@ const char *game_item_name(Item it);
 const char *game_item_desc(Item it);
 bool game_self_test(void);
 
+/* ---- som: efeitos sintetizados em tempo real, 16 bits mono ---- */
+typedef enum { SFX_UI = 0, SFX_CLICK, SFX_BANG, SFX_BLANK, SFX_ITEM, SFX_HURT, SFX_WIN, SFX_LOSE, SFX_PASS, SFX_COUNT } Sfx;
+#define AUDIO_RATE 22050
+void audio_trigger(Sfx s);
+int audio_pull(int16_t *out, int frames);   /* mistura as vozes ativas; devolve frames escritos */
+
 typedef void (*RenderJob)(int stripe);
 extern void (*renderer_parallel)(RenderJob job);
 bool renderer_init(Renderer *r, int width, int height);
 void renderer_destroy(Renderer *r);
 void renderer_set_scale(Renderer *r, int ss);
+void renderer_set_fisheye(Renderer *r, bool on);
 void renderer_begin(Renderer *r, Vec3 camera, float yaw, float pitch);
 void renderer_flush(Renderer *r);
 void renderer_light(Renderer *r, Vec3 pos, float cr, float cg, float cb, float falloff);
