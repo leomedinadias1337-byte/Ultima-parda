@@ -47,13 +47,6 @@ static inline float rsqrt_(float x) {
 }
 static float snorm[256];
 
-static void build_vignette(Renderer *r) {
-    for (int y = 0; y < r->ph; y++) for (int x = 0; x < r->pw; x++) {
-        float vx = (float)x/r->pw - 0.5f, vy = (float)y/r->ph - 0.5f, q = vx*vx + vy*vy;
-        r->vig[(size_t)y*r->pw+x] = ((uint32_t)(256.0f*(1.0f - q*q*1.5f - q*0.35f)) << 16) | (uint32_t)(q*512.0f);
-    }
-}
-
 bool renderer_init(Renderer *r, int width, int height) {
     if (!r || width < 64 || height < 48 || width > 640 || height > 400) return false;
     memset(r, 0, sizeof(*r));
@@ -63,21 +56,20 @@ bool renderer_init(Renderer *r, int width, int height) {
     r->pixels = calloc(n, sizeof(uint32_t));
     r->depth = malloc(n * sizeof(float));
     r->normals = malloc(n * sizeof(uint32_t));
-    r->vig = malloc(n * sizeof(uint32_t));
-    if (!r->vig || !r->pixels || !r->depth || !r->normals) { renderer_destroy(r); return false; }
+    /* sem buffer de vinheta: o pos-processamento atual nao o usa (menos 1 MB de heap) */
+    if (!r->pixels || !r->depth || !r->normals) { renderer_destroy(r); return false; }
     for (int i = 0; i < LUT_SIZE; i++) {
         float v = (float)i / 256.0f;
         float a = v * (2.51f * v + 0.03f) / (v * (2.43f * v + 0.59f) + 0.14f);
         tone[i] = (unsigned char)(255.0f * sg_clampf(a, 0.0f, 1.0f));
     }
     for (int i = 0; i < 256; i++) { snorm[i] = (i-128)*(1.0f/127.0f); }
-    build_vignette(r);
     return true;
 }
 
 void renderer_destroy(Renderer *r) {
     if (!r) return;
-    free(r->pixels); free(r->depth); free(r->normals); free(r->vig);
+    free(r->pixels); free(r->depth); free(r->normals);
     memset(r, 0, sizeof(*r));
     tri_count = 0; pending = false;
 }
@@ -85,7 +77,6 @@ void renderer_destroy(Renderer *r) {
 void renderer_set_scale(Renderer *r, int ss) {
     if (ss < 1 || ss > RENDER_SS || ss == r->ss) return;
     r->ss = ss; r->pw = r->width * ss; r->ph = r->height * ss;
-    build_vignette(r);
 }
 
 
