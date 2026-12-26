@@ -1,0 +1,3 @@
+O pacote original declara CC0 1.0 (veja License_Standard.txt).
+A copia do ZIP enviada apresentou erros CRC em alguns arquivos de textura e membros do arquivo.
+Os modelos desse pacote foram deixados fora do executavel nesta versao, pois as dependencias nao puderam ser verificadas integralmente.

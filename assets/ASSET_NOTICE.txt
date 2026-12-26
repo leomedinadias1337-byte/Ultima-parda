@@ -1,0 +1,5 @@
+ASSETS DE TERCEIROS FORNECIDOS PELO USUARIO
+
+Os modelos originais ficam em source/ e permanecem com os nomes dos pacotes originais para facilitar a rastreabilidade.
+Os modelos usados no jogo foram convertidos em geometria C estática em src/engine/forest_assets.c.
+Consulte docs/ASSET_SOURCES.md antes de redistribuir os modelos.
