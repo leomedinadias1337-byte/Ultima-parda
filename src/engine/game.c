@@ -123,7 +123,7 @@ void game_shoot(Game *g, int target) {
     else if (!live) say(g, "CLIQUE... FALSO");
     else if (dmg == 0) say(g, "O COLETE SEGUROU O TIRO");
     else say(g, dmg > 1 ? "ESTRONDO DUPLO!" : "BANG!");
-    audio_trigger(live ? SFX_BANG : SFX_BLANK);
+    if (dmg > 0) audio_trigger(SFX_BANG);          /* o tiro so soa quando causa dano */
     if (target == who && !live) return;            /* falso em si mesmo: joga de novo */
     if (g->side[who].extra) { g->side[who].extra = false; return; }   /* relogio: nao passa a vez */
     int other = !who;
