@@ -150,7 +150,6 @@ int main(int argc, char **argv) {
 #ifdef SETE_XENON
     bool guide_menu = false, rb_before = false, auto_res = true;
     int busy = 0, idle = 0;
-    renderer_set_scale(&renderer, 1);          /* comeca em 320x200 internos: 60 FPS garantido; sobe se sobrar folga */
 #endif
     /* audio no relogio: gera o que o tempo pede, nao 1 quadro fixo; assim um quadro lento nao acelera o som */
     double audio_t = platform_time(), audio_carry = 0.0;

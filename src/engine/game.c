@@ -341,9 +341,9 @@ void game_update(Game *g, const InputState *in, float dt) {
         bool mu = up || in->nav_up, md = down || in->nav_down;
         if (mu) g->menu_selection = (g->menu_selection + 3) % 4;
         if (md) g->menu_selection = (g->menu_selection + 1) % 4;
-        if (mu || md) audio_trigger(SFX_CLICK);
+        /* sem som de cursor: so o tiro toca */
         if (ok) {
-            audio_trigger(SFX_UI);
+            /* sem som de confirmacao */
             if (g->menu_selection == 0 || g->menu_selection == 1) { g->versus = g->menu_selection == 1; game_start(g); }
             else if (g->menu_selection == 2) g->scene = SCENE_HELP;
             else g->quit_requested = true;
@@ -373,7 +373,7 @@ void game_update(Game *g, const InputState *in, float dt) {
         if (g->timer > 3.2f || (ok && g->timer > 0.6f)) settle(g);
         break;
     case PH_CHOOSE:
-        if (left || right || up || down) { g->timer = 0; audio_trigger(SFX_CLICK); }
+        if (left || right || up || down) g->timer = 0;
         if (left) g->cursor = (g->cursor + MAX_ITEMS) % (MAX_ITEMS+1);
         if (right) g->cursor = (g->cursor + 1) % (MAX_ITEMS+1);
         if (up || down) g->cursor = 0;
@@ -430,7 +430,7 @@ void game_update(Game *g, const InputState *in, float dt) {
         if (left || right) g->cursor = !g->cursor;
         if (ok && g->timer > 1.0f) {
             if (g->cursor == 0) { g->endless = true; start_round(g); }
-            else { g->scene = SCENE_FINISHED; g->timer = 0; audio_trigger(SFX_UI); }
+            else { g->scene = SCENE_FINISHED; g->timer = 0; }
         }
         break;
     }
