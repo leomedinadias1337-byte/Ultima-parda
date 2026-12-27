@@ -107,7 +107,7 @@ static void build(void) {
 }
 
 /* ---- musica de fundo: loop sintetizado (Am - F - C - G), sem arquivos ---- */
-static bool music_on = true;
+static bool music_on = false;                 /* desligada: o jogador quer so os efeitos */
 static uint32_t mpos;                         /* posicao em amostras desde o inicio */
 static float mpad_f[3] = {220.0f, 261.63f, 329.63f}, mpad_ph[3];
 static float mbass_ph;

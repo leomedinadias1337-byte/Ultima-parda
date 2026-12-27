@@ -221,7 +221,9 @@ void platform_audio_write(const int16_t *samples, int n) {
         while (rs_ph < 1.0f && m < (int)(sizeof(out) / sizeof(out[0]) / 2)) {
             float v = (float)rs_a + ((float)rs_b - (float)rs_a) * rs_ph;
             int16_t q = (int16_t)sg_clampf(v, -32767.0f, 32767.0f);
-            out[2 * m] = q; out[2 * m + 1] = q; m++;
+            /* o driver do libXenon espera little endian; o PowerPC e big endian: troca os bytes */
+            int16_t sw = (int16_t)__builtin_bswap16((uint16_t)q);
+            out[2 * m] = sw; out[2 * m + 1] = sw; m++;
             rs_ph += step;
         }
         rs_ph -= 1.0f;
