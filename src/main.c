@@ -150,7 +150,11 @@ int main(int argc, char **argv) {
 #ifdef SETE_XENON
     bool guide_menu = false, rb_before = false, auto_res = true;
     int busy = 0, idle = 0;
+    renderer_set_scale(&renderer, 1);          /* comeca em 320x200 internos: 60 FPS garantido; sobe se sobrar folga */
 #endif
+    /* audio no relogio: gera o que o tempo pede, nao 1 quadro fixo; assim um quadro lento nao acelera o som */
+    double audio_t = platform_time(), audio_carry = 0.0;
+    static int16_t abuf[AUDIO_RATE / 60 + 8];
     while (running) {
         InputState input;
         platform_poll(&platform, &input);
@@ -185,18 +189,27 @@ int main(int argc, char **argv) {
 #endif
         renderer_flush(&renderer);
         platform_present(&platform, renderer.pixels, renderer.pw, renderer.ph);
-        {   /* som: 60 quadros por segundo, 22050 Hz */
-            int16_t abuf[AUDIO_RATE / 60 + 8];
-            int n = audio_pull(abuf, AUDIO_RATE / 60);
-            platform_audio_write(abuf, n);
+        {   /* som: 22050 Hz, quantidade pelo tempo decorrido (limite de 0,1 s por quadro) */
+            double tn = platform_time();
+            double need = (tn - audio_t) * AUDIO_RATE + audio_carry;
+            audio_t = tn;
+            if (need > AUDIO_RATE / 10) need = AUDIO_RATE / 10;
+            int want = (int)need;
+            audio_carry = need - want;
+            for (int done = 0; done < want; ) {
+                int c = want - done < AUDIO_RATE / 60 ? want - done : AUDIO_RATE / 60;
+                int n = audio_pull(abuf, c);
+                platform_audio_write(abuf, n);
+                done += c;
+            }
         }
 #ifdef SETE_XENON
-        /* resolucao dinamica: cai rapido se perder 60 FPS, sobe com folga */
+        /* resolucao dinamica: cai ao primeiro sinal de atraso; sobe so depois de muito tempo com folga */
         double work = platform_time() - now;
-        busy = work > 0.0162 ? busy + 1 : 0;
-        idle = work < 0.0060 ? idle + 1 : 0;
-        if (auto_res && busy > 10) renderer_set_scale(&renderer, 1);
-        if (auto_res && idle > 180) renderer_set_scale(&renderer, 2);
+        busy = work > 0.0150 ? busy + 1 : 0;
+        idle = work < 0.0070 ? idle + 1 : 0;
+        if (auto_res && busy > 4) renderer_set_scale(&renderer, 1);
+        if (auto_res && idle > 600) renderer_set_scale(&renderer, 2);
 #else
         /* PC fraco: reduz a resolucao interna em vez de travar */
         slow = platform_time() - now > 0.040 ? slow + 1 : 0;
