@@ -1,0 +1,53 @@
+mkdir -p build
+cc -O2 -std=c99 -Wall -Wextra -Wpedantic -Wshadow -Isrc -D_POSIX_C_SOURCE=200809L -o build/test_core tests/test_core.c src/gfx.c src/text.c src/font_data.c src/chars.c src/scenes.c src/audio.c src/script.c src/script_data.c src/game.c src/ui.c -lm
+cc -O2 -std=c99 -Wall -Wextra -Wpedantic -Wshadow -Isrc -D_POSIX_C_SOURCE=200809L -c src/gfx.c -o build/gfx.o
+cc -O2 -std=c99 -Wall -Wextra -Wpedantic -Wshadow -Isrc -D_POSIX_C_SOURCE=200809L -c src/text.c -o build/text.o
+cc -O2 -std=c99 -Wall -Wextra -Wpedantic -Wshadow -Isrc -D_POSIX_C_SOURCE=200809L -c src/font_data.c -o build/font_data.o
+cc -O2 -std=c99 -Wall -Wextra -Wpedantic -Wshadow -Isrc -D_POSIX_C_SOURCE=200809L -c src/chars.c -o build/chars.o
+cc -O2 -std=c99 -Wall -Wextra -Wpedantic -Wshadow -Isrc -D_POSIX_C_SOURCE=200809L -c src/scenes.c -o build/scenes.o
+cc -O2 -std=c99 -Wall -Wextra -Wpedantic -Wshadow -Isrc -D_POSIX_C_SOURCE=200809L -c src/audio.c -o build/audio.o
+cc -O2 -std=c99 -Wall -Wextra -Wpedantic -Wshadow -Isrc -D_POSIX_C_SOURCE=200809L -c src/script.c -o build/script.o
+cc -O2 -std=c99 -Wall -Wextra -Wpedantic -Wshadow -Isrc -D_POSIX_C_SOURCE=200809L -c src/script_data.c -o build/script_data.o
+cc -O2 -std=c99 -Wall -Wextra -Wpedantic -Wshadow -Isrc -D_POSIX_C_SOURCE=200809L -c src/game.c -o build/game.o
+cc -O2 -std=c99 -Wall -Wextra -Wpedantic -Wshadow -Isrc -D_POSIX_C_SOURCE=200809L -c src/ui.c -o build/ui.o
+cc -O2 -std=c99 -Wall -Wextra -Wpedantic -Wshadow -Isrc -D_POSIX_C_SOURCE=200809L -c src/main.c -o build/main.o
+cc -O2 -std=c99 -Wall -Wextra -Wpedantic -Wshadow -Isrc -D_POSIX_C_SOURCE=200809L -c src/platform_x11.c -o build/platform_x11.o
+cc -O2 -std=c99 -Wall -Wextra -Wpedantic -Wshadow -Isrc -D_POSIX_C_SOURCE=200809L -o build/intervalo build/gfx.o build/text.o build/font_data.o build/chars.o build/scenes.o build/audio.o build/script.o build/script_data.o build/game.o build/ui.o build/main.o build/platform_x11.o -lm -lX11
+./build/test_core
+40/40 verificacoes passaram
+python3 tools/check_script.py
+== Relatorio do roteiro ==
+capitulo: cap1_intervalo.vn
+falas e narracoes (contagem real): 81
+  aline      11
+  bento      10
+  gabriel    3
+  lia        9
+  reginaldo  9
+  solange    7
+  tonico     7
+OK: sem falas duplicadas, rotulos resolvidos, pistas com conflito, fim alcancavel.
+semente=1 quadros=480 linhas_lidas=48 pistas=1 visitas=3 fim=1
+semente=2 quadros=422 linhas_lidas=43 pistas=2 visitas=2 fim=1
+semente=3 quadros=526 linhas_lidas=46 pistas=1 visitas=3 fim=1
+semente=4 quadros=465 linhas_lidas=45 pistas=1 visitas=3 fim=1
+semente=5 quadros=517 linhas_lidas=47 pistas=2 visitas=3 fim=1
+semente=6 quadros=519 linhas_lidas=49 pistas=3 visitas=3 fim=1
+semente=7 quadros=410 linhas_lidas=48 pistas=2 visitas=3 fim=1
+semente=8 quadros=520 linhas_lidas=48 pistas=2 visitas=3 fim=1
+./build/intervalo --info
+capitulo: cap1_intervalo
+linhas de dialogo e narracao: 81
+operacoes: 179
+pistas: 8
+rotulos: 34
+bloco de escolha: 4, bloco de visitas: 1
+  falas de Lívia Duarte    9
+  falas de Aline Prado      11
+  falas de Prof. Reginaldo  9
+  falas de Dona Solange     7
+  falas de Seu Tonico       7
+  falas de Gabriel          3
+  falas de Henrique Salgado 0
+  falas de Beatriz Lacerda  0
+./build/intervalo --export-audio build/audio.wav

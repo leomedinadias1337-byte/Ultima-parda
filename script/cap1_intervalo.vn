@@ -1,0 +1,272 @@
+# Capitulo 1 - Intervalo
+# Formato:
+#   nome: fala                              falas (bento, lia, aline, reginaldo, solange, tonico, gabriel)
+#   > texto                                 narracao
+#   :rotulo                                 destino de desvio
+#   @comando argumentos                     efeitos e controle de fluxo
+#   - texto | rotulo | condicao             opcoes depois de @escolha
+#   + texto | rotulo | minutos | condicao   opcoes depois de @visitas
+
+:inicio
+@fundo radio
+@som hum_on
+> Dez e vinte da manhã. Terça-feira de provas finais no Colégio Ribeiro Alto, em Serra Alta, Minas Gerais.
+> Você chegou há três semanas, com bolsa integral e um projeto de extensão que cobra duas horas por semana na rádio.
+> Hoje é o primeiro intervalo desde segunda-feira, quando Murilo Bastos foi encontrado no laboratório de química.
+@mostrar lia neutra cen
+@som vinheta
+lia: Bom dia, Alta Frequência. São dez e vinte e a fila da cantina já dobrou a esquina. Vamos lá.
+lia: A direção pediu uma fala curta sobre o Murilo. Então a fala é esta: ele era monitor do laboratório e merecia mais do que um papel impresso.
+bento: Ela leu como quem lê lista de compras. Não parece coisa ensaiada.
+> O ventilador do estúdio é o único som por alguns segundos.
+lia: Tem uma caixa de pedidos aqui. Eu não ia ler, mas a mensagem é curta e assinada com um ponto final, o que é mais do que a polícia fez.
+lia: "A chave da porta dos fundos não estava no chaveiro dele. Quem tinha a cópia?"
+@pista msg_anonima | Mensagem anônima | Pergunta quem tinha a cópia da chave da porta dos fundos. | Caixa de pedidos da rádio | Hoje, 10h18 | chaveiro
+lia: Eu não sei quem escreveu. Só sei que não foi alguém que leu a notícia do jornal da cidade.
+bento: Você conhecia o Murilo?
+lia: Todo mundo conhecia. Ele devolvia o caderno do laboratório no mesmo dia, com a letra mais bonita da escola.
+lia: Quando ele morreu, eu estava aqui no estúdio, gravando a sessão de perguntas. Ninguém me perguntou nada. Ainda não.
+bento: (pensando) Ela disse "ainda não" como quem espera a pergunta certa.
+lia: Fica o recado, então. Obrigada a quem ouviu. Voltamos com a previsão do tempo, que hoje é só nuvem.
+@som vinheta
+> A vinheta começa. A luz vermelha do estúdio apaga, e o corredor lá fora volta a fazer barulho.
+> Em quinze minutos o programa volta. Até lá, você decide quem vale a pena procurar.
+@ir ambiente
+
+:ambiente
+@fundo corredor
+@som hum_on
+> No corredor do terceiro ano, o intervalo já virou bagunça. Uma garota chora baixinho perto dos armários.
+> Dois meninos discutem o jogo de sábado. Ninguém quer falar de prova, e todo mundo finge que não ouviu nada.
+@mostrar gabriel feliz esq
+gabriel: Ei, novato. Você é o da rádio, né? Cuidado com a Lívia. Ela não sai do ar nem quando desliga.
+bento: E você é?
+gabriel: Gabriel. Sou o que pede emprestado para o lanche. Se precisar de alguma coisa, não conta comigo.
+gabriel: E também não conta com a Dona Solange. Ela me chamou ontem por causa de uma mensalidade atrasada.
+@esconder gabriel
+> Gabriel some na escada. Você percebe que ele não olhou para a caixa de pedidos nem uma vez.
+@ir visitas
+
+:visitas
+@visitas
++ Corredor: Aline Prado | aline_inicio | 4 | !visitou_aline
++ Laboratório: Prof. Reginaldo | reg_inicio | 5 | !visitou_reg
++ Secretaria: Dona Solange | sol_inicio | 4 | !visitou_sol
++ Portão: Seu Tonico | ton_inicio | 3 | !visitou_ton
++ Voltar ao programa | fim_intervalo | 0
+
+:aline_inicio
+@marca visitou_aline
+@fundo corredor
+> Corredor do segundo andar. Os armários batem em cadeia quando alguém passa correndo.
+> Aline Prado está encostada no bebedouro, com o celular na mão e o rosto de quem não dormiu.
+@mostrar aline nervosa dir
+aline: Você é o bolsista da rádio, né? Se veio falar do Murilo, pode voltar pro estúdio.
+bento: Só quero entender o que aconteceu com ele.
+aline: Aconteceu que ele caiu. Foi o que o laudo disse, e o laudo é tudo o que a escola quer ouvir.
+@escolha
+- Perguntar onde ele estava às 18h58 | aline_onde
+- Falar da mensagem anônima lida no ar | aline_msg
+- Perguntar sobre o chaveiro dele | aline_chaveiro
+- Pedir o caderno da monitoria | aline_caderno
+- Ficar em silêncio e esperar | aline_silencio
+
+:aline_onde
+aline: Dezoito e meia, eu já tinha ido embora. Não falei com ele depois disso.
+bento: Tem certeza?
+aline: Tenho. Agora dá licença, que a fila do banheiro não espera.
+@pista versao_aline | Versão de Aline | Diz que não falou com o Murilo depois das 18h30. | Aline Prado | Ontem, 18h30 | ultima_msg
+@ir aline_fim
+
+:aline_msg
+@se rel_aline>=2 aline_msg_ok
+aline: Você quer me usar pra ganhar audiência? Sai daqui.
+@rel aline -1
+@ir aline_fim
+:aline_msg_ok
+aline: (baixinho) Ele mandou mensagem às seis e cinquenta e oito. Lê você mesma, porque eu não consigo.
+@pista ultima_msg | Mensagem de Murilo | Vou resolver isso hoje. Ninguém precisa saber de nada. | Celular de Aline | Ontem, 18h58 | versao_aline
+@rel aline 1
+@ir aline_fim
+
+:aline_chaveiro
+aline: O chaveiro? Seis chaves e um chaveirinho de personagem de anime. A da monitoria ficava por último, porque ele tinha medo de perder.
+@pista chaveiro | Chaveiro do Murilo | Seis chaves. A da porta dos fundos ficava por último no anel. | Aline Prado | Ontem, 18h30 | msg_anonima
+bento: E agora, onde está essa chave?
+aline: Se eu soubesse, não estaria aqui com o celular na mão.
+@ir aline_fim
+
+:aline_caderno
+@se rel_aline>=3 aline_caderno_ok
+aline: Caderno é da monitoria, não meu. Pede pra coordenação, que é lá que as coisas se resolvem.
+@rel aline -1
+@ir aline_fim
+:aline_caderno_ok
+aline: Tá aqui. Na última página ele escreveu um nome e uma quantia. Não gosto de ler o que não é meu, mas eu já li.
+@pista caderno_lab | Caderno da monitoria | Última página: "G. me deve 300, até sexta". | Caderno da monitoria | Semana passada | divida_gabriel
+@ir aline_fim
+
+:aline_silencio
+> Você fica ao lado do bebedouro sem dizer nada. Aline começa a girar o anel do celular.
+aline: O Gabriel vivia pedindo dinheiro. Pro lanche, pro crédito do celular. O Murilo emprestava e nunca cobrava.
+@pista divida_gabriel | Dívida de Gabriel | Pedia dinheiro emprestado para lanche e crédito. Murilo nunca cobrava. | Aline Prado | Semana passada | caderno_lab
+@rel aline 1
+@ir aline_fim
+
+:aline_fim
+@esconder aline
+> Aline vai embora sem olhar para trás. Ao longe, o sinal da segunda aula toca e ninguém se mexe.
+@ir visitas
+
+:reg_inicio
+@marca visitou_reg
+@fundo lab
+> O laboratório ainda cheira a álcool e a algo mais doce, que ninguém menciona. A fita amarela continua presa na porta.
+@mostrar reginaldo seria cen
+reginaldo: Você não devia estar aqui. Isso é área isolada, por ordem da polícia.
+bento: Sou da rádio. Vim perguntar sobre o Murilo.
+reginaldo: Então pergunta o que a polícia já respondeu: foi acidente, e acidente é o que está escrito.
+@escolha
+- Pedir uma cópia do laudo | reg_laudo
+- Perguntar sobre a porta dos fundos | reg_porta
+- Falar da pressão das provas | reg_pressa
+- Pedir desculpas e observar a bancada | reg_desculpa
+
+:reg_laudo
+reginaldo: O laudo diz o que diz. Queda, frasco quebrado, vapor de solvente. Nada que você precise ler no intervalo.
+reginaldo: A coordenação quer encerrar isso antes do fim das provas, então não me faça perder tempo.
+@pista laudo_acidente | Laudo preliminar | Queda sobre a bancada e frasco quebrado. Porta dos fundos trancada às 19h15. | Prof. Reginaldo | Ontem, 19h15 | porta_fundos
+@rel reginaldo -1
+@ir reg_fim
+
+:reg_porta
+@marca reg_porta_pergunta
+reginaldo: Trancada. Eu mesmo tranquei às sete, quando desci para a portaria. Pode anotar isso.
+bento: Às sete? Mas a polícia disse que a porta ficou aberta até mais tarde.
+reginaldo: Não me interroga, menino. Você não é da polícia.
+@rel reginaldo -1
+@ir reg_fim
+
+:reg_pressa
+@marca reg_pressa
+reginaldo: Você sabe quantos alunos me pediram para adiantar a prova de química? Quarenta e três. Quarenta e três.
+reginaldo: Quem fala de gabarito fala de punição. Some daqui antes que eu registre a sua visita.
+@rel reginaldo -2
+@ir reg_fim
+
+:reg_desculpa
+> Você pede desculpas pela intrusão e fica quieto. Reginaldo tira os óculos e esfrega os olhos devagar.
+reginaldo: Murilo era o único que deixava a bancada limpa. Quando o encontrei, estava tudo organizado. Não combina com descuido.
+@rel reginaldo 1
+@ir reg_fim
+
+:reg_fim
+> Reginaldo volta para a bancada e dá as costas. Já está ditando o relatório para alguém, em voz alta, sem olhar para você.
+@esconder reginaldo
+@ir visitas
+
+:sol_inicio
+@marca visitou_sol
+@fundo secretaria
+> A secretaria tem cheiro de café requentado e de pasta plástica. Dona Solange Bitencourt não levanta os olhos da tela.
+@mostrar solange seria cen
+solange: Se for sobre a rádio, marque horário com a secretária. Se for sobre o Murilo, a escola já se manifestou.
+@escolha
+- Perguntar o que a escola disse | sol_jornal
+- Citar a mensagem anônima do ar | sol_ameaca
+- Dizer que é da equipe de notícias | sol_mentira
+- Oferecer o programa à escola | sol_aliada
+
+:sol_jornal
+solange: A escola lamenta a perda de um aluno. Acidente de laboratório. Não é assunto de programa de intervalo.
+@rel solange -1
+@ir sol_fim
+
+:sol_ameaca
+solange: Essa mensagem não deveria estar no ar. Vou pedir que o programa fique suspenso até segunda ordem.
+solange: E a Lívia vai responder por isso. Lembre-se de que você é bolsista, e bolsa é coisa que se tira.
+@marca sol_ameaca
+@rel solange -2
+@ir sol_fim
+
+:sol_mentira
+solange: Equipe de notícias? Então me mostra a credencial.
+> Você não tem credencial. Ela sorri sem simpatia, como quem já tinha percebido.
+@marca mentiu_sol
+@rel solange -1
+@ir sol_fim
+
+:sol_aliada
+solange: Agora sim, um programa que fala com responsabilidade. O Murilo veio aqui na sexta pedir a planilha de provas, sabia?
+solange: Eu disse que não existia planilha nenhuma. Pode colocar isso no ar, se quiser.
+@marca sol_aliada
+@rel solange 2
+@ir sol_fim
+
+:sol_fim
+> A conversa termina com uma pasta fechada na sua frente. Você sai com a sensação de que a secretaria ensaia as respostas.
+@esconder solange
+@ir visitas
+
+:ton_inicio
+@marca visitou_ton
+@fundo portao
+> O portão está encostado. Seu Tonico fuma na guarita, com a viseira do boné para baixo e um rádio antigo no colo.
+@mostrar tonico neutra dir
+tonico: Hm.
+bento: Boa tarde, seu Tonico. Posso fazer umas perguntas sobre ontem?
+tonico: Pode perguntar. Responder já é outra conversa.
+@escolha
+- Perguntar sobre a porta dos fundos | ton_porta
+- Oferecer um café da cantina | ton_cafe
+- Dizer que a escola está mentindo | ton_mentira
+- Perguntar o que ele viu na noite | ton_viu
+
+:ton_porta
+tonico: A dos fundos eu tranquei sete e vinte. Antes disso ficou aberta, sim. Eu que tranquei, ninguém mais.
+@pista porta_fundos | Porta dos fundos | Aberta até 19h20. Trancada por Seu Tonico depois disso. | Seu Tonico | Ontem, 19h20 | laudo_acidente
+@rel tonico 1
+@ir ton_fim
+
+:ton_cafe
+> Você volta da cantina com dois copos de café. Seu Tonico aceita um sem olhar, e para ele isso já é muito.
+tonico: Menino de jaqueta saiu antes das sete. Não sei se foi pela portaria ou pela lateral. Eu ando pouco.
+@marca tonico_jaqueta
+@rel tonico 1
+@ir ton_fim
+
+:ton_mentira
+tonico: Mentira eu não escuto e nem conto. Sai da minha guarita.
+@rel tonico -1
+@ir ton_fim
+
+:ton_viu
+@se rel_tonico>=2 ton_viu_ok
+tonico: Vi muita coisa. Pergunta de outro jeito.
+@rel tonico -1
+@ir ton_fim
+:ton_viu_ok
+tonico: Vi o menino de jaqueta sair pela lateral, perto das dezenove e pouco. E a luz da sala do laboratório apagou logo depois.
+@marca viu_lateral
+@rel tonico 1
+@ir ton_fim
+
+:ton_fim
+> Seu Tonico volta a olhar a rua. O rádio no colo começa a tocar uma música antiga, baixinho.
+@esconder tonico
+@ir visitas
+
+:fim_intervalo
+@fundo radio
+@som vinheta
+@mostrar lia neutra cen
+> O programa volta. Lívia lê a previsão do tempo com uma voz que não combina com a notícia.
+lia: Vocês ouviram. Ainda faltam quatro provas. Durmam, comam alguma coisa e não confiem em mensagem anônima.
+@se visitou_reg fim_com_reg
+> Você sai do estúdio com a sensação de que o caso ficou com mais perguntas do que respostas.
+@ir fim_cap
+:fim_com_reg
+> O relatório do laboratório já foi ditado. A pressa de Reginaldo ficou marcada na sua cabeça como um aviso.
+:fim_cap
+@esconder lia
+@fim_capitulo | Capítulo 1 - Intervalo | Você ouviu a versão de quem estava por perto. Ninguém contou tudo, e o caso ainda não tem culpado. O próximo intervalo começa em breve.

@@ -1,0 +1,4 @@
+cc -O1 -g -std=c99 -Wall -Wextra -Wpedantic -fsanitize=address,undefined -fno-omit-frame-pointer \
+  -Isrc -D_POSIX_C_SOURCE=200809L -o build/test_core_asan tests/test_core.c src/gfx.c src/text.c src/font_data.c src/chars.c src/scenes.c src/audio.c src/script.c src/script_data.c src/game.c src/ui.c -lm
+ASAN_OPTIONS=detect_leaks=1 ./build/test_core_asan
+40/40 verificacoes passaram
