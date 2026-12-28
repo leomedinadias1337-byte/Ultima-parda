@@ -1,0 +1,28 @@
+# Xbox 360 / libXenon. Requer DEVKITXENON e xenon-gcc no PATH.
+DEVKITXENON ?= /opt/devkitpro/devkitXenon
+CC := xenon-gcc
+OBJCOPY := xenon-objcopy
+READELF ?= llvm-readelf
+CFLAGS ?= -std=gnu99 -O2 -Wall -Wextra -ffunction-sections -fdata-sections
+CFLAGS += -Isrc -I$(DEVKITXENON)/include
+LDFLAGS += -L$(DEVKITXENON)/lib -Wl,--gc-sections -T$(DEVKITXENON)/lib/xenon/app.lds
+LDLIBS += -lxenon -lm
+CORE := src/route.c src/cabin.c src/game.c src/audio.c src/audio_out.c src/input.c src/app.c src/data_gen.c
+TARGET := xenon.elf
+
+.PHONY: all verify clean
+all: $(TARGET) verify
+
+$(TARGET): $(CORE) src/platform_xenon.c
+	@test -n "$(DEVKITXENON)" || (echo "DEVKITXENON não definido"; exit 1)
+	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS) $(LDLIBS)
+
+verify: $(TARGET)
+	@command -v $(READELF) >/dev/null || (echo "llvm-readelf não encontrado"; exit 1)
+	@$(READELF) -h $(TARGET) | tee xenon-elf-header.txt
+	@$(READELF) -h $(TARGET) | grep -q 'Class:.*ELF32'
+	@$(READELF) -h $(TARGET) | grep -q 'Data:.*big endian'
+	@$(READELF) -h $(TARGET) | grep -q 'Machine:.*PowerPC'
+
+clean:
+	rm -f $(TARGET) xenon-elf-header.txt
