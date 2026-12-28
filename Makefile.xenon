@@ -18,7 +18,7 @@ LDFLAGS = -L$(DEVKITXENON)/xenon/lib/32 -L$(DEVKITXENON)/usr/lib -T $(DEVKITXENO
 LDLIBS := -lxenon -lm
 
 SRC := src/platform_xenon.c src/app.c src/game.c src/cabin.c src/route.c src/audio.c \
-       src/audio_out.c src/input.c src/data_gen.c
+       src/audio_out.c src/input.c src/data_gen.c src/font_data.c
 OBJ := $(patsubst src/%.c,$(BUILD_DIR)/%.o,$(SRC))
 
 .PHONY: all clean check-env
