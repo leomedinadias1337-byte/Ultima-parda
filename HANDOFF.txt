@@ -1,0 +1,152 @@
+HANDOFF - SINAL PERDIDO (projeto C, X11/PC)
+Versao: v5 (29/12/2026). Idioma do jogo: portugues do Brasil.
+Leia este arquivo antes de mexer em qualquer coisa.
+
+==========================================================================
+1. O QUE E O JOGO
+==========================================================================
+- Jogo de terror de radio. O jogador e atendente de uma central de emergencia
+  de Serra Alta (MG), numa cabine de radio, das 22:00 as 06:00.
+- Ligacoes de pessoas em perigo chegam pelo radio. O jogador ORIENTA por texto,
+  escolhendo opcoes com tempo. Escolhas certas mantem a pessoa viva; erradas custam vidas.
+- Um "Remetente" deixa cartas sob a porta da cabine, com pistas do proximo alvo.
+- Remetente = Vitor Lacerda, ex-atendente demitido ha 8 anos apos uma demora que levou
+  a uma morte. Escolhe pessoas que "esperaram demais". (historia de fundo, sem cenas explicitas)
+
+==========================================================================
+2. REGRAS DE DESIGN (NAO QUEBRAR SEM PERGUNTAR)
+==========================================================================
+- TODA a ajuda e pelo radio. O personagem NAO anda no local da ocorrencia.
+- Minijogos sao feitos DENTRO da caixa de texto do radio, com escolhas e tempo.
+- A cabine e vista de frente, em 2D, com a foto da cabine como fundo.
+- Os objetos (radio, caderno, mapa) JA ESTAO no fundo. NAO sao recortados e
+  desenhados por cima. So as cartas (que chegam por baixo da porta) sao sprites.
+- Selecao: setas (ou D-pad do controle, quando o controle envia setas) escolhem o item.
+  Mouse tambem seleciona. Sem escolha, NENHUM botao aparece.
+- Quando um item esta escolhido, aparece SOMENTE um botao A (24 px): acima do radio;
+  centralizado, logo acima do caderno e do mapa, de fora.
+  Sem borda branca em nenhum sprite.
+- Nao ha HUD no topo (sem relogio, sem vidas, sem contador de salvos). So as faixas pretas
+  da letterbox. A legenda inferior (texto do radio, mensagens) permanece.
+- Estetica: preto e branco predominante, toques de vermelho (perigo), luz quente ambar,
+  low poly / estilizado, escuro, tensao de terror.
+- NAO copiar jogos comerciais (ex.: Killer Frequency): nem arte, nem layout, nem falas,
+  nem nomes. Usar apenas a ideia geral do genero.
+- NAO usar nem gerar imagens sexualizadas, nem usar como referencia de estilo uma imagem
+  com conteudo sexualizado (uma referencia enviada pelo usuario foi recusada por isso).
+- NAO prometer Xbox 360 nesta etapa. Build atual e PC/Linux (X11).
+
+==========================================================================
+3. ESTADO DO CODIGO
+==========================================================================
+Pasta: projeto_C/ (esta pasta).
+- Makefile: make (build X11), make test (testes + capturas), make clean.
+- src/engine/game.c: casos, radio com etapas e tempo, mapa, cartas, cartilha, vidas,
+  relogio, fim de jogo. Selecao de item: game_target() (retorna -1 sem escolha),
+  select_step() (setas), game_mouse(). Presets de captura: cabin, radio, map, select_map,
+  select_radio, select_notebook.
+- src/engine/renderer.c:
+    draw_items()  -> so desenha as CARTAS (OB_LETTER0..). Radio/caderno/mapa vem do fundo.
+    draw_prompt() -> botao A, 24 px. Radio: acima do aparelho (nao mudar). Caderno e mapa:
+                     logo acima do topo do objeto, de fora (top = y - 24 - 2). Ajuste horizontal A_DX[] em renderer.c: caderno -24 px, mapa -16 px, radio 0.
+    draw_hud()    -> so as faixas pretas (0..SCENE_Y). Sem texto.
+- src/engine/assets.c: carrega assets/cabine.ppm (fundo) e sprites .rgba.
+- assets/cabine.ppm: FOTO DA CABINE (cenario estatico, unico fundo desde a v11) com radio, mapa e caderno (960x540).
+  O fundo antigo, sem objetos, esta em assets/cabine_sem_objetos_backup.ppm.
+- assets/sprites/*_sel.rgba: NAO USADOS desde a v3 (tinham borda branca). Podem ser
+  removidos com seguranca.
+- src/platform/platform_x11.c: janela X11 escalada (escala inteira, vizinho mais proximo),
+  teclado e mouse (coordenadas divididas pela escala).
+- Tela logica: SCREEN_W 960 x SCREEN_H 540 (src/engine/engine.h). Cena: SCENE_Y 0.
+- tests/test_game.c: testa casos, mapa conexo, fluxo completo, resposta ruim, fim sem vidas,
+  limites da sala e selecao (nada escolhido no inicio; primeira seta escolhe o radio).
+  Resultado atual: PASS (logica e execucao).
+
+==========================================================================
+4. CONTROLES
+==========================================================================
+- Executar: ./build/sinal_perdido            (4K, 3840x2160)
+            ./build/sinal_perdido --escala 2  (1920x1080, para monitor menor)
+- Cabine: setas esquerda/direita (ou cima/baixo) escolhem o item; E ou Enter usa o item
+  escolhido; M abre o mapa; mouse seleciona.
+- Radio/mapa: setas ou 1-4 (opcoes), Enter/E (confirmar), Esc (voltar), clique.
+- Controle Xbox 360: o D-pad funciona quando o controle envia setas (Steam Input, xboxdrv
+  ou mapeamento equivalente). O backend X11 NAO le o controle diretamente (ver pendencias).
+
+Mapeamento proposto para o Xbox 360 (ainda nao implementado):
+  D-pad: escolher item / opcao | A: usar o item escolhido (E) | B: voltar (Esc)
+
+==========================================================================
+5. CAPTURAS DE CONFERENCIA (make test gera em build/)
+==========================================================================
+- cabine.ppm              cabine sem escolha (nenhum A)
+- selecao_radio.ppm       radio escolhido (A acima do radio)
+- selecao_caderno.ppm     caderno escolhido (A no centro do caderno)
+- selecao_mapa_obj.ppm    mapa escolhido (A no centro do mapa)
+
+==========================================================================
+6. PENDENCIAS (em ordem sugerida)
+==========================================================================
+a) Leitura nativa do controle Xbox 360 no X11 (joystick), com o mapeamento da secao 4.
+b) Verificar a janela X11 em um PC com display real (o ambiente de desenvolvimento usa
+   X virtual; nao houve teste em monitor real).
+c) 4K REAL: a foto e os sprites tem resolucao de ~1344 px; na janela 4K a imagem e
+   apenas ampliada (fica nitida em blocos). Para 4K de verdade, exportar a cena e os
+   sprites em 3840x2160 e redesenhar os textos com fonte vetorial ou bitmap maior.
+   Medir a taxa de quadros num monitor 4K real (aqui so foi testado em tela virtual).
+c2) Ajustar as areas de clique a mao: foram medidas sobre a foto. Se a foto mudar,
+   ajustar ITEM_X/ITEM_Y/ITEM_W/ITEM_H em game.c.
+d) Relogio e vidas foram removidos do HUD. Se o jogador precisar ver o tempo, pensar em
+   outro lugar (ex.: dentro do radio) em vez do topo.
+e) Remover assets/sprites/*_sel.rgba (nao usados).
+f) Cartas: confirmar o sprite e a posicao de chegada sob a porta.
+g) Aumentar casos de 6 para 40+, pistas, 4 suspeitos e 3+ finais (ver RESUMO original).
+h) Trama investigativa: cartas e pessoas salvas dao pistas; mural com linha vermelha.
+i) Mapa: 25 a 36 locais, bloqueios, cores por estado (vermelho/resolvido em cinza).
+j) Vistas extras (teto, tras, chao, mesa de perto) como imagens 2D.
+k) Sons (Web Audio no futuro, ou audio em C).
+l) Salvar progresso.
+
+==========================================================================
+7. HISTORICO RESUMIDO (desta etapa)
+==========================================================================
+- v2: A so no item escolhido com as setas; sem borda branca; selecao comeca vazia.
+- v3: fundo trocado pela foto com os objetos; recortes deixaram de ser desenhados.
+- v4: A menor (24 px); HUD de texto removido (relogio, vidas, salvos).
+- v5: A do caderno e do mapa deslocados para a esquerda; HANDOFF criado.
+- v6: A do caderno e do mapa no centro do objeto. Radio sem mudanca (A acima).
+- v7: A do caderno e do mapa logo acima do topo do objeto, de fora.
+- v10: fundo em video (testado). Removido na v11 a pedido.
+- v11: video removido (so cenario estatico). Tela 16:9 (960x540 logico) sem faixas pretas.
+  Janela ampliada por escala inteira: padrao 4 = 3840x2160 (4K). --escala 2 = 1920x1080.
+  Mouse convertido para as coordenadas logicas. Textos de baixo: faixa preta de 28 px no rodape.
+  Coordenadas dos itens subiram 30 px (ITEM_Y). Sem HUD de topo.
+- v8: ajuste horizontal fino: caderno -24 px (sai do post-it), mapa -16 px (meia largura de botao a mais), por A_DX.
+
+==========================================================================
+v13 (29/12/2026): MENU, MAPA SO IMAGEM, TRANSICAO E PISCADA
+==========================================================================
+- O jogo abre no MENU (SC_MENU). Imagem: assets/anim/menu_claro.ppm.
+  Opcoes (y de centro, 960x540): NOVO JOGO 401, CONTINUAR 432, COMO JOGAR 462, SAIR 493.
+  Setas W/S ou cima/baixo movem o botao A (ao lado da opcao). E/Enter confirma.
+  SAIR fecha o jogo (game_wants_quit no laco da plataforma).
+- PISCADA DO MENU: a cada 4-8 s (sorteado), 5 etapas curtas no escuro/claro
+  (escuro 90 ms, claro 60, escuro 50, claro 100, escuro 120), usando assets/anim/menu_escuro.ppm.
+  Tempos em menu_update() (game.c).
+- MAPA: SC_MAP mostra SO a imagem assets/anim/mapa_final.ppm, com B (assets/sprites/btn_b.rgba)
+  e o texto "Sair" no canto inferior esquerdo. SEM viagens: o jogador fica na cabine e
+  ajuda so por fala. B (Esc) sai do mapa.
+- TRANSICAO: 200 ms, 5 quadros. Entrar no mapa = cabine_00, 01, 02, 03, mapa_final.
+  Sair = mesma sequencia ao contrario. Feito em renderer_frame() e game_frame() (trans_t).
+  Durante a transicao nao ha entrada do jogador.
+- Casos: depois de uma etapa correta NAO ha mais viagem; a proxima etapa comeca direto.
+  game_travel() continua no codigo, mas nao e chamada (pode ser removida).
+- TEMPO NAS ESCOLHAS: cada etapa so tem cronometro se secs > 0 (G.timer_on).
+  Hoje todas as etapas tem secs > 0 (test: "etapa tem tempo"). Para deixar algumas
+  sem tempo, colocar secs = 0 no CASES[] de game.c. O teste de conteudo precisa ser
+  ajustado nesse caso.
+- Frames de animacao em assets/anim/*.ppm (960x540, ~1,5 MB cada, ~11 MB no total).
+- Entrada do mapa comeca em cabine_00, que nao e exatamente a cabine.ppm do jogo:
+  pode haver um pequeno salto de imagem no inicio da transicao.
+- Pendencias: validar visualmente a piscada e a transicao na tela real; confirmar
+  a posicao do A no menu em 4K; remover game_travel() e o mapa de rotas antigo do codigo.
