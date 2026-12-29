@@ -1,0 +1,44 @@
+# Build Xbox 360 (libXenon / devkitXenon) do Sinal Perdido (versao em C).
+# Uso: make -f Makefile.xenon   (requer DEVKITXENON e xenon-gcc/xenon-objcopy no PATH)
+
+APP := sinal_perdido
+BUILD_DIR := build/xenon
+CROSS_COMPILE ?= xenon-
+CC := $(CROSS_COMPILE)gcc
+OBJCOPY := $(CROSS_COMPILE)objcopy
+ifeq ($(strip $(DEVKITXENON)),)
+$(error Defina DEVKITXENON para a instalacao do devkitXenon/libXenon)
+endif
+include $(DEVKITXENON)/rules
+
+CFLAGS = -O2 -std=gnu99 -Wall -Wextra -Wno-unused-parameter $(MACHDEP) -fno-strict-aliasing \
+         -DSP_XENON -ffunction-sections -fdata-sections -Isrc -I$(DEVKITXENON)/usr/include
+LDFLAGS = -L$(DEVKITXENON)/xenon/lib/32 -L$(DEVKITXENON)/usr/lib -T $(DEVKITXENON)/app.lds \
+          -Wl,--gc-sections -Wl,-Map,$(BUILD_DIR)/$(APP).map
+LDLIBS := -lxenon -lm
+
+SRC := src/main.c src/platform/platform_xenon.c src/engine/assets.c src/engine/assets_xenon.c \
+       src/engine/anim.c src/engine/font.c src/engine/font_data.c src/engine/game.c src/engine/renderer.c src/engine/scale.c
+OBJ := $(patsubst src/%.c,$(BUILD_DIR)/%.o,$(SRC))
+
+.PHONY: all clean check-env
+.DEFAULT_GOAL := all
+all: check-env $(BUILD_DIR)/$(APP).elf32
+
+check-env:
+	@command -v $(CC) >/dev/null 2>&1 || (echo "Nao encontrei $(CC) no PATH"; exit 1)
+	@command -v $(OBJCOPY) >/dev/null 2>&1 || (echo "Nao encontrei $(OBJCOPY) no PATH"; exit 1)
+
+$(BUILD_DIR)/%.o: src/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/$(APP).elf: $(OBJ)
+	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $(OBJ) $(LDLIBS)
+
+$(BUILD_DIR)/$(APP).elf32: $(BUILD_DIR)/$(APP).elf
+	$(OBJCOPY) -O elf32-powerpc --adjust-vma 0x80000000 $< $@
+	@echo "Built $@"
+
+clean:
+	rm -rf $(BUILD_DIR)
