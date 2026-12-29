@@ -1,0 +1,120 @@
+HANDOFF - SINAL PERDIDO (projeto C, X11/PC)
+Versao: v5 (29/12/2026). Idioma do jogo: portugues do Brasil.
+Leia este arquivo antes de mexer em qualquer coisa.
+
+==========================================================================
+1. O QUE E O JOGO
+==========================================================================
+- Jogo de terror de radio. O jogador e atendente de uma central de emergencia
+  de Serra Alta (MG), numa cabine de radio, das 22:00 as 06:00.
+- Ligacoes de pessoas em perigo chegam pelo radio. O jogador ORIENTA por texto,
+  escolhendo opcoes com tempo. Escolhas certas mantem a pessoa viva; erradas custam vidas.
+- Um "Remetente" deixa cartas sob a porta da cabine, com pistas do proximo alvo.
+- Remetente = Vitor Lacerda, ex-atendente demitido ha 8 anos apos uma demora que levou
+  a uma morte. Escolhe pessoas que "esperaram demais". (historia de fundo, sem cenas explicitas)
+
+==========================================================================
+2. REGRAS DE DESIGN (NAO QUEBRAR SEM PERGUNTAR)
+==========================================================================
+- TODA a ajuda e pelo radio. O personagem NAO anda no local da ocorrencia.
+- Minijogos sao feitos DENTRO da caixa de texto do radio, com escolhas e tempo.
+- A cabine e vista de frente, em 2D, com a foto da cabine como fundo.
+- Os objetos (radio, caderno, mapa) JA ESTAO no fundo. NAO sao recortados e
+  desenhados por cima. So as cartas (que chegam por baixo da porta) sao sprites.
+- Selecao: setas (ou D-pad do controle, quando o controle envia setas) escolhem o item.
+  Mouse tambem seleciona. Sem escolha, NENHUM botao aparece.
+- Quando um item esta escolhido, aparece SOMENTE um botao A (24 px): acima do radio;
+  centralizado, logo acima do caderno e do mapa, de fora.
+  Sem borda branca em nenhum sprite.
+- Nao ha HUD no topo (sem relogio, sem vidas, sem contador de salvos). So as faixas pretas
+  da letterbox. A legenda inferior (texto do radio, mensagens) permanece.
+- Estetica: preto e branco predominante, toques de vermelho (perigo), luz quente ambar,
+  low poly / estilizado, escuro, tensao de terror.
+- NAO copiar jogos comerciais (ex.: Killer Frequency): nem arte, nem layout, nem falas,
+  nem nomes. Usar apenas a ideia geral do genero.
+- NAO usar nem gerar imagens sexualizadas, nem usar como referencia de estilo uma imagem
+  com conteudo sexualizado (uma referencia enviada pelo usuario foi recusada por isso).
+- NAO prometer Xbox 360 nesta etapa. Build atual e PC/Linux (X11).
+
+==========================================================================
+3. ESTADO DO CODIGO
+==========================================================================
+Pasta: projeto_C/ (esta pasta).
+- Makefile: make (build X11), make test (testes + capturas), make clean.
+- src/engine/game.c: casos, radio com etapas e tempo, mapa, cartas, cartilha, vidas,
+  relogio, fim de jogo. Selecao de item: game_target() (retorna -1 sem escolha),
+  select_step() (setas), game_mouse(). Presets de captura: cabin, radio, map, select_map,
+  select_radio, select_notebook.
+- src/engine/renderer.c:
+    draw_items()  -> so desenha as CARTAS (OB_LETTER0..). Radio/caderno/mapa vem do fundo.
+    draw_prompt() -> botao A, 24 px. Radio: acima do aparelho (nao mudar). Caderno e mapa:
+                     logo acima do topo do objeto, de fora (top = y - 24 - 2). Ajuste horizontal A_DX[] em renderer.c: caderno -24 px, mapa -16 px, radio 0.
+    draw_hud()    -> so as faixas pretas (0..SCENE_Y). Sem texto.
+- src/engine/assets.c: carrega assets/cabine.ppm (fundo) e sprites .rgba.
+- FUNDO EM VIDEO (v10): assets/cabine_video.bin (25 MB). Quadros 960x540 em RGB565,
+  com quadro-chave a cada 24 quadros e delta + zlib nos demais. Gerado por:
+    python3 tools/video_to_bin.py /caminho/video.mp4   (precisa de ffmpeg e numpy)
+  src/engine/video.c le o arquivo e devolve o quadro do instante G.t (24 fps, em loop).
+  draw_scene() usa o quadro do video; sem o arquivo, cai na foto estatica (assets/cabine.ppm).
+  O video NAO tem audio no jogo (so a imagem). A camera do video nao se move: os itens
+  e os botoes A continuam nas mesmas posicoes da foto (medido, deslocamento ~0).
+  Dependencia nova: zlib (-lz). Teste: tests/test_video.c (rodado por make test).
+- assets/cabine.ppm: FOTO DA CABINE com radio, mapa e caderno (960x540).
+  O fundo antigo, sem objetos, esta em assets/cabine_sem_objetos_backup.ppm.
+- assets/sprites/*_sel.rgba: NAO USADOS desde a v3 (tinham borda branca). Podem ser
+  removidos com seguranca.
+- src/platform/platform_x11.c: janela, teclado. Le as setas do teclado.
+- tests/test_game.c: testa casos, mapa conexo, fluxo completo, resposta ruim, fim sem vidas,
+  limites da sala e selecao (nada escolhido no inicio; primeira seta escolhe o radio).
+  Resultado atual: PASS (logica e execucao).
+
+==========================================================================
+4. CONTROLES
+==========================================================================
+- Cabine: setas esquerda/direita (ou cima/baixo) escolhem o item; E ou Enter usa o item
+  escolhido; M abre o mapa; mouse seleciona.
+- Radio/mapa: setas ou 1-4 (opcoes), Enter/E (confirmar), Esc (voltar), clique.
+- Controle Xbox 360: o D-pad funciona quando o controle envia setas (Steam Input, xboxdrv
+  ou mapeamento equivalente). O backend X11 NAO le o controle diretamente (ver pendencias).
+
+Mapeamento proposto para o Xbox 360 (ainda nao implementado):
+  D-pad: escolher item / opcao | A: usar o item escolhido (E) | B: voltar (Esc)
+
+==========================================================================
+5. CAPTURAS DE CONFERENCIA (make test gera em build/)
+==========================================================================
+- cabine.ppm              cabine sem escolha (nenhum A)
+- selecao_radio.ppm       radio escolhido (A acima do radio)
+- selecao_caderno.ppm     caderno escolhido (A no centro do caderno)
+- selecao_mapa_obj.ppm    mapa escolhido (A no centro do mapa)
+
+==========================================================================
+6. PENDENCIAS (em ordem sugerida)
+==========================================================================
+a) Leitura nativa do controle Xbox 360 no X11 (joystick), com o mapeamento da secao 4.
+b) Verificar a janela X11 em um PC com display real (o ambiente de desenvolvimento usa
+   X virtual; nao houve teste em monitor real).
+c) Ajustar as areas de clique a mao: foram medidas sobre a foto. Se a foto mudar,
+   ajustar ITEM_X/ITEM_Y/ITEM_W/ITEM_H em game.c.
+d) Relogio e vidas foram removidos do HUD. Se o jogador precisar ver o tempo, pensar em
+   outro lugar (ex.: dentro do radio) em vez do topo.
+e) Remover assets/sprites/*_sel.rgba (nao usados).
+f) Cartas: confirmar o sprite e a posicao de chegada sob a porta.
+g) Aumentar casos de 6 para 40+, pistas, 4 suspeitos e 3+ finais (ver RESUMO original).
+h) Trama investigativa: cartas e pessoas salvas dao pistas; mural com linha vermelha.
+i) Mapa: 25 a 36 locais, bloqueios, cores por estado (vermelho/resolvido em cinza).
+j) Vistas extras (teto, tras, chao, mesa de perto) como imagens 2D.
+k) Sons (Web Audio no futuro, ou audio em C).
+l) Salvar progresso.
+
+==========================================================================
+7. HISTORICO RESUMIDO (desta etapa)
+==========================================================================
+- v2: A so no item escolhido com as setas; sem borda branca; selecao comeca vazia.
+- v3: fundo trocado pela foto com os objetos; recortes deixaram de ser desenhados.
+- v4: A menor (24 px); HUD de texto removido (relogio, vidas, salvos).
+- v5: A do caderno e do mapa deslocados para a esquerda; HANDOFF criado.
+- v6: A do caderno e do mapa no centro do objeto. Radio sem mudanca (A acima).
+- v7: A do caderno e do mapa logo acima do topo do objeto, de fora.
+- v10: fundo da cena trocado pelo video 1000066542.mp4 (ver assets/cabine_video.bin).
+- v8: ajuste horizontal fino: caderno -24 px (sai do post-it), mapa -16 px (meia largura de botao a mais), por A_DX.
