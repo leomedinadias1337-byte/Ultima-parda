@@ -85,10 +85,10 @@ static void test_radio_in_dpad_during_call(void)
     game_frame(0.01f);                  /* chamada tocando */
     int achou = 0;
     for (int i = 0; i < OB_COUNT + 1; i++) {
-        game_key(K_RIGHT, true);
+        game_key(K_DOWN, true);
         if (game_target() == OB_RADIO) achou = 1;
     }
-    CHECK(achou, "com ligacao tocando, o D-pad alcanca o radio");
+    CHECK(achou, "com ligacao tocando, o setas alcancam o radio");
 }
 
 static void test_game_over_when_no_lives(void)
@@ -110,14 +110,29 @@ static void test_item_selection_cycles(void)
     game_init();
     G.scene = SC_CABIN;
     CHECK(game_target() == -1, "no inicio nenhum item esta escolhido (sem A na tela)");
-    game_key(K_RIGHT, true);
+    game_key(K_DOWN, true);
     CHECK(game_target() == OB_RADIO, "primeira seta escolhe o radio (sempre ativo)");
+    game_key(K_DOWN, true);
+    CHECK(game_target() == OB_NOTEBOOK, "seta para baixo seleciona o caderno");
+    game_key(K_DOWN, true);
+    CHECK(game_target() == OB_MAP, "seta para baixo seleciona o mapa");
+    game_key(K_UP, true);
+    CHECK(game_target() == OB_NOTEBOOK, "seta para cima volta ao caderno");
+}
+
+static void test_left_right_only_turn(void)
+{
+    game_init();
+    G.scene = SC_CABIN;
+    G.view = VIEW_FRENTE;
+    G.pos = CABIN_NODE;
+    int pos_antes = G.pos, min_antes = G.min;
     game_key(K_RIGHT, true);
-    CHECK(game_target() == OB_NOTEBOOK, "seta direita seleciona o caderno");
-    game_key(K_RIGHT, true);
-    CHECK(game_target() == OB_MAP, "seta direita seleciona o mapa");
+    CHECK(G.view == VIEW_DIR, "seta direita gira para a direita");
     game_key(K_LEFT, true);
-    CHECK(game_target() == OB_NOTEBOOK, "seta esquerda volta ao caderno");
+    game_key(K_LEFT, true);
+    CHECK(G.view == VIEW_DIR - 2 || G.view == VIEW_ESQ, "seta esquerda gira para a esquerda");
+    CHECK(G.pos == pos_antes && G.min == min_antes, "girar nao muda de local nem gasta tempo");
 }
 
 static void test_mouse_selects_item(void)
@@ -150,7 +165,7 @@ static void test_como_removed(void)
     G.target = OB_COMO;
     CHECK(game_target() < 0, "Como nao e mais um item escolhivel");
     for (int k = 0; k < OB_COUNT * 2; k++) {
-        game_key(K_RIGHT, true);
+        game_key(K_DOWN, true);
         CHECK(game_target() != OB_COMO, "D-pad nao para no Como");
     }
 }
@@ -242,19 +257,15 @@ static void test_noncritical_wrong_keeps_life(void)
 
 static void test_turn_views(void)
 {
-    /* na cabine, LB/RB percorrem as salas ao lado; E viaja para a sala escolhida */
+    /* LB/RB na cabine so viram a cabeca para outra parte da mesma sala. Nao viajam. */
     game_init();
     G.scene = SC_CABIN;
     G.min = 22 * 60 + 30;
-    int antes = G.pos;
+    int pos_antes = G.min;
     game_key(K_R, true);
-    CHECK(G.nb_t > 0.0f, "RB na cabine mostra a sala ao lado");
-    CHECK(G.pos == antes, "virar nao muda de sala sozinho");
-    int alvo = game_vizinho_atual();
-    game_key(K_E, true);
-    CHECK(G.pos == alvo, "E viaja para a sala escolhida com LB/RB");
-    CHECK(G.min > 22 * 60 + 30, "a viagem gasta minutos");
-    /* anel de giro (so no radio): frente -> direita -> tras -> esquerda -> frente (RB); o LB inverte */
+    CHECK(G.view == VIEW_DIR, "RB na cabine vira para a direita");
+    CHECK(G.min == pos_antes, "virar nao gasta tempo nem muda de sala");
+    /* anel de giro: frente -> direita -> tras -> esquerda -> frente (RB); o LB inverte */
     game_init();
     G.scene = SC_RADIO;
     G.min = 22 * 60 + 30;
@@ -282,8 +293,8 @@ static void test_items_per_view(void)
     CHECK(!game_obj_visible(OB_RADIO), "radio nao aparece na esquerda");
     CHECK(game_obj_visible(OB_PERSIANA), "persiana aparece na esquerda");
     G.target = -1;
-    game_key(K_RIGHT, true);
-    CHECK(game_target() >= OB_PERSIANA && game_target() <= OB_CALENDARIO, "D-pad escolhe item da esquerda");
+    game_key(K_DOWN, true);
+    CHECK(game_target() >= OB_PERSIANA && game_target() <= OB_GARRAFA2, "D-pad escolhe item da esquerda");
     game_key(K_E, true);
     CHECK(G.scene == SC_LETTER && G.read_text != NULL, "E no item lateral mostra o texto");
     game_key(K_E, true);
@@ -351,6 +362,7 @@ int main(void)
     test_game_over_when_no_lives();
     test_travel_cost();
     test_item_selection_cycles();
+    test_left_right_only_turn();
     test_mouse_selects_item();
     if (fails) { printf("Testes de logica: %d falha(s)\n", fails); return 1; }
     printf("Testes de logica: PASS\n");

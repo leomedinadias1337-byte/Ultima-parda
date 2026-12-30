@@ -35,7 +35,7 @@ typedef enum { K_UP, K_DOWN, K_LEFT, K_RIGHT, K_W, K_A, K_S, K_D, K_SHIFT,
 typedef enum { SC_CABIN, SC_RADIO, SC_MAP, SC_LETTER, SC_OVER, SC_MENU } Scene;
 typedef enum { VIEW_FRENTE, VIEW_ESQ, VIEW_DIR, VIEW_TRAS, VIEW_COUNT } View;   /* para onde a sala esta virada */
 typedef enum { OB_RADIO, OB_NOTEBOOK, OB_MAP, OB_SWITCH, OB_COMO, OB_LETTER0, OB_LETTER1,
-               OB_PERSIANA, OB_GARRAFA, OB_ARQUIVO, OB_CALENDARIO,
+               OB_PERSIANA, OB_GARRAFA, OB_CANO, OB_GARRAFA2,
                OB_PORTA, OB_RADIO2, OB_ARMARIO, OB_MAPA2,
                OB_QUADRO, OB_EXTINTOR, OB_CADEIRA, OB_QUADROELET, OB_COUNT } ObjKind;
 typedef enum { CS_WAIT, CS_RINGING, CS_TRAVEL, CS_ACTIVE, CS_DONE } CaseState;
@@ -72,12 +72,11 @@ typedef struct {
     int lives, solved;
     Player p;
     int pos, map_sel;
-    int nb_sel;             /* vizinho escolhido com LB/RB na cabine */
-    float nb_t;             /* segundos em que o E viaja ate o vizinho escolhido */
     CaseRt cases[MAX_CASES];
     bool letter_got[2];
     int dlg_case, dlg_phase, sel;
     float typed, timer;
+    int fala_i;                 /* linha atual da conversa (uma linha por quem fala) */
     char result[TEXT_MAX];
     const char *read_text;
     char msg[160];
@@ -137,7 +136,6 @@ void game_clock(char *buf, int n);
 void game_node_xy(int i, int *x, int *y);
 const char *game_node_name(int i);
 int  game_travel_cost(int a, int b);
-int  game_vizinho_atual(void);   /* sala escolhida com LB/RB na cabine */
 void game_route(int to, char *buf, int n);
 int  game_pending_case(void);
 int  text_lines(const char *s, int maxw, int scale);
@@ -148,5 +146,9 @@ const char *game_thought(void);
 /* renderizacao (renderer.c) */
 bool renderer_init(const char *assets_dir);
 void renderer_frame(uint32_t *fb);
+
+/* Conversa: cada linha do texto da etapa e uma fala (Nome: 'fala'). */
+const char *game_fala_linha(const Stage *s, int i, int *len);
+int game_fala_total(const Stage *s);
 
 #endif

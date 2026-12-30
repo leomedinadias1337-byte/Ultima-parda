@@ -28,6 +28,12 @@ EMBED(emb_letter, "assets/xenon/letter.rgba")
 EMBED(emb_letter_sel, "assets/xenon/letter_sel.rgba")
 EMBED(emb_btn_a, "assets/xenon/btn_a.rgba")
 EMBED(emb_btn_b, "assets/xenon/btn_b.rgba")
+EMBED(emb_view_esq_clara, "assets/xenon/views/esq_clara.rgb")
+EMBED(emb_view_esq_escura, "assets/xenon/views/esq_escura.rgb")
+EMBED(emb_view_dir_clara, "assets/xenon/views/dir_clara.rgb")
+EMBED(emb_view_dir_escura, "assets/xenon/views/dir_escura.rgb")
+EMBED(emb_view_tras_clara, "assets/xenon/views/tras_clara.rgb")
+EMBED(emb_view_tras_escura, "assets/xenon/views/tras_escura.rgb")
 
 typedef struct { const char *name; const uint8_t *beg, *end; } Blob;
 static const Blob blobs[] = {
@@ -51,6 +57,12 @@ static const Blob blobs[] = {
     {"letter_sel", emb_letter_sel, emb_letter_sel_end},
     {"btn_a", emb_btn_a, emb_btn_a_end},
     {"btn_b", emb_btn_b, emb_btn_b_end},
+    {"views/esq_clara", emb_view_esq_clara, emb_view_esq_clara_end},
+    {"views/esq_escura", emb_view_esq_escura, emb_view_esq_escura_end},
+    {"views/dir_clara", emb_view_dir_clara, emb_view_dir_clara_end},
+    {"views/dir_escura", emb_view_dir_escura, emb_view_dir_escura_end},
+    {"views/tras_clara", emb_view_tras_clara, emb_view_tras_clara_end},
+    {"views/tras_escura", emb_view_tras_escura, emb_view_tras_escura_end},
 };
 
 /* devolve o bloco embutido pelo nome, ou NULL */

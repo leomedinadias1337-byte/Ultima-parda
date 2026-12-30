@@ -170,7 +170,8 @@ static void adapta_luz(uint32_t *fb)
 {
     if (G.luz_apagada) return;
     float dt = G.t - G.adapt_t0;
-    float k = 1.0f + 0.9f * expf(-dt * 2.2f);
+    /* luz acesa: base mais clara (1.18) + bloom que se desfaz ao adaptar a vista */
+    float k = 1.18f + 0.9f * expf(-dt * 2.2f);
     if (k < 1.01f) return;
     for (int i = 0; i < SCREEN_W * SCREEN_H; i++) {
         uint32_t c = fb[i];
@@ -258,7 +259,7 @@ static void draw_items(uint32_t *fb)
 /* Nome de cada item, mostrado ao lado do A quando o item esta escolhido. */
 static const char *ROTULO[OB_COUNT] = {
     "Rádio", "Anotações", "Mapa", "Interruptor", "Como", "Carta", "Carta",
-    "Persiana", "Garrafa", "Arquivo", "Calendário", "Porta", "Rádio 2", "Armário", "Mapa 2"
+    "Persiana", "Garrafa", "Cano", "Garrafa 2", "Porta", "Rádio 2", "Armário", "Mapa 2"
 };
 
 /* Botao A acima do item escolhido, com o nome ao lado (faixa escura atras do texto). */
@@ -357,31 +358,45 @@ static void draw_radio(uint32_t *fb)
 {
     const Stage *s = NULL;
     char shown[TEXT_MAX];
+    char linha[TEXT_MAX];
     const char *full;
     shown[0] = 0;
+    linha[0] = 0;
     if (G.dlg_case < 0) {
         full = "Só estática. Nenhuma ligação agora.";
         snprintf(shown, sizeof shown, "%s", full);
     } else {
         CaseRt *c = &G.cases[G.dlg_case];
         s = &c->def->st[c->si];
-        full = s->text;
         if (G.dlg_phase == 2) {
             full = G.result;
             prefixo_revelado(G.result, shown, sizeof shown);
-        } else {
-            int len = (int)strlen(s->text);
+        } else {                          /* uma fala por vez: "Nome: 'fala'" */
+            int len;
+            const char *lin = game_fala_linha(s, G.fala_i, &len);
+            if (len >= (int)sizeof linha) len = (int)sizeof linha - 1;
+            memcpy(linha, lin, (size_t)len);
+            linha[len] = 0;
+            full = linha;
             int n = (int)G.typed;
             if (G.dlg_phase >= 1) n = len;
             if (n > len) n = len;
-            while (n > 0 && n < len && (((unsigned char)s->text[n]) & 0xC0) == 0x80) n--;
-            memcpy(shown, s->text, (size_t)n);
+            while (n > 0 && n < len && (((unsigned char)linha[n]) & 0xC0) == 0x80) n--;
+            memcpy(shown, linha, (size_t)n);
             shown[n] = 0;
         }
     }
-    int top = band_top(full);
     band_text(fb, full, shown, 0xFFFFFF);
-    if (!s || G.dlg_phase == 0) return;
+    if (s && G.dlg_phase == 0) {          /* fala ainda em curso ou terminada, esperando E */
+        int len;
+        game_fala_linha(s, G.fala_i, &len);
+        if (G.typed >= len) {
+            bool mais = G.fala_i + 1 < game_fala_total(s);
+            font_draw(fb, RADIO_OPT_X, RADIO_OPT_Y, mais ? "E: próxima fala" : "E: responder", 0xFFFFFF, 1);
+        }
+        return;
+    }
+    if (!s) return;
 
     if (G.dlg_phase >= 1) {               /* pergunta logo acima das opcoes, com fundo para ler */
         int qn = text_lines(s->question, RADIO_OPT_W, 1);
@@ -409,7 +424,7 @@ static void draw_radio(uint32_t *fb)
         }
         if (G.timer_on && s->secs - G.timer > 3.0f) {
             const char *esp = "... esperando sua resposta";
-            font_draw(fb, SCREEN_W - 16 - font_width(esp, 1), top - 20, esp, 0xBBBBBB, 1);
+            font_draw(fb, SCREEN_W - 16 - font_width(esp, 1), band_top(full) - 20, esp, 0xBBBBBB, 1);
         }
     }
     if (G.dlg_phase == 2)

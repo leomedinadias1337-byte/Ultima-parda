@@ -391,3 +391,79 @@ v32: SALAS AO LADO COM LB/RB NA CABINE
 - Virar as paredes (anel de vistas) continua so no radio.
 - Xbox 360: LB e RB estavam sem ligacao (pad_poll); agora viram K_Q e K_R.
 - Antes desta versao o mapa nao viajava (map_key so fechava), por isso as salas novas nao eram alcancaveis.
+
+==========================================================================
+v33 (parte 1): LB/RB NA CABINE SO VIRAM A CABECA; SEM VIAGEM PARA SALAS VIZINHAS
+==========================================================================
+- Removido: nb_turn/nb_go (LB/RB escolhiam sala vizinha e E viajava). Agora LB/RB viram a vista
+  (frente, direita, tras, esquerda) na cabine e no radio. Nao gasta tempo nem muda de sala.
+- Removido: game_vizinho_atual, nb_sel, nb_t.
+- Ainda NAO feito (proximas partes): casos novos das Etapas 2 e 3 (30 casos de 5 acoes com monologo),
+  mecanica de [LUZ] e assobio, finais (20), 30 itens, monologo de abertura do operador.
+
+==========================================================================
+v33 (parte 2): GIRO PARA OS LADOS (SEM CIDADE) + VISTAS PROVISORIAS
+==========================================================================
+- BUG CORRIGIDO: na cabine, as setas esquerda/direita escolhiam item e podiam ser lidas como andar.
+  Agora esquerda/direita GIRAM a cabeca (mesmo efeito de LB/RB); cima/baixo escolhem o item.
+  Nao ha cidade para andar: o mapa so informa (map_key so fecha), sem viagem e sem tempo.
+- No radio, esquerda/direita continuam escolhendo item da mesa durante a ligacao (nunca o radio).
+  Cima/baixo escolhem a opcao na fase de escolha.
+- Teste novo: test_left_right_only_turn (gira, sem mudar de local nem gastar tempo).
+- VISTAS PROVISORIAS: assets/views/{esq,dir,tras}_{clara,escura}.ppm (960x540), geradas por
+  tools/make_views_placeholder.py com as cores da cabine. NAO sao arte final: trocar pelos mesmos nomes.
+- Pendente: arte final das 3 vistas; vista de cima e de baixo; mesa de perto; casos (30 restantes); finais.
+
+==========================================================================
+v35: CENARIOS NOVOS (VISTAS) E ITENS MEDIDOS SOBRE A ARTE
+==========================================================================
+- Arte das vistas: assets/views/{esq,dir,tras}_{clara,escura}.ppm trocadas pelas imagens
+  enviadas (960x540, recorte 16:9 sem esticar). Mapeamento: dir = porta e estantes;
+  tras = quadro de avisos, extintor, cadeira, quadro eletrico; esq = persiana e garrafa.
+  Os placeholders foram guardados em assets/views/placeholders_antigos/.
+- Presets de captura: vista_esq, vista_dir, vista_tras (sufixo _escuro para a luz apagada).
+- Itens da vista esquerda: "Arquivo" e "Calendario" nao existem na arte. Viraram
+  "Cano" (OB_CANO, tubulacao da parede) e "Garrafa 2" (OB_GARRAFA2, garrafa no rodape).
+  Textos novos em ITEM_READ. Rotulos em renderer.c.
+- Caixas (ITEM_X/Y/W/H) medidas por grade sobre a arte: estimativa de +-10 px. Conferir
+  com o mouse no PC; ajustar se a caixa nao cair sobre o objeto.
+- Pendente (nao feito nesta etapa): historias e dialogos dos 13 casos, 27 casos novos
+  para chegar a 40, trama (Remetente, 4 suspeitos, mural), finais, mapa com 25-36 locais,
+  salvar progresso, leitura do controle Xbox no X11.
+
+==========================================================================
+v36: LOTE 1 DE DIALOGOS (CASOS 1 A 10) - SO DADOS, AINDA NAO NO ENGINE
+==========================================================================
+- Trama (docs/TRAMA.md) e 40 casos com mapa de 30 locais (docs/CASOS.md) aprovados.
+  Os 40 casos novos substituem os 13 atuais. Finais: 2 ou 3 provas; 15 ou 25 pessoas salvas.
+- data/dialogos/lote01.json: casos 1 a 10 com etapas, opcoes, resposta certa e tempo.
+- tools/check_dialogos.py: valida estrutura (3-4 etapas, 2-3 opcoes, 1 certa, tempo, local do mapa).
+  Rodar: python3 tools/check_dialogos.py  -> lote01.json: 10 casos, 0 erro(s).
+- Pendente: integrar o lote 1 ao engine (CaseDef em game.c, MAX_CASES, NODE_COUNT=30 e mapa),
+  depois os lotes 2 a 4 (casos 11 a 40). Mapa com 30 locais: aguardando arte.
+
+==========================================================================
+v37: DIALOGOS DOS 40 CASOS (DADOS, AINDA NAO NO ENGINE)
+==========================================================================
+- data/dialogos/lote01.json (casos 1-10), lote02.json (11-25), lote03.json (26-40).
+- Cada caso: 3 a 4 etapas; cada etapa: fala, pergunta, 2 a 3 opcoes (1 certa), tempo.
+- python3 tools/check_dialogos.py -> 40 casos, 0 erro(s). Ids 1 a 40 completos.
+- Correcao de bibliografia: 4 locais da bibliografia nao existiam no mapa de 30 e foram trocados:
+  Caixa d'Agua -> Mirante (caso 26); Estrada da Serra -> Torre de Antena (caso 31);
+  Mata do Ribeirao -> Rio Jacare (caso 32); Ferrovia -> Estacao (caso 33).
+  Tomas Ferreira agora trabalha na Torre de Antena (TRAMA.md).
+- Caso 40 (ligacao final com Vitor) nao tem resposta certa no sentido de vida: a opcao 1 e a que
+  mantem a pessoa na linha. O desfecho depende dos finais (TRAMA.md), a definir no engine.
+- Pendente: integrar os 40 casos ao engine (game.c: CaseDef, MAX_CASES 40, NODE_COUNT 30),
+  mapa com 30 locais (arte) e os textos de passagem entre casos e falas do locutor.
+- Revisao de conteudo: a validacao so confere estrutura. Ler os dialogos no jogo.
+
+==========================================================================
+v38: REVISAO DOS DIALOGOS (POSICAO DA RESPOSTA E PLAUSIBILIDADE DAS ERRADAS)
+==========================================================================
+- Problema achado: a resposta certa estava sempre na 1a opcao (121 de 121 etapas) e era quase
+  sempre a mais longa (109 de 121). Corrigido: a certa agora fica na 1a ou na 2a opcao, 60 e 60.
+  Os 3-opcoes quase nao aparecem (1 etapa).
+- As 87+13 opcoes erradas foram reescritas para serem plausiveis, com tamanho parecido.
+- Residual: 5 etapas com a certa 13 a 21 caracteres mais longa (casos 11.3, 24.2, 33.1, 37.3, 38.3).
+- Pendente: integrar ao engine e jogar. Validacao: python3 tools/check_dialogos.py (40 casos, 0 erro).

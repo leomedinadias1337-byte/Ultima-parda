@@ -91,6 +91,15 @@ bool assets_load(const char *dir)
 #ifdef SP_XENON
     if (!load_background("cabine", &bg_clara)) return false;
     if (!load_background("cabine_escuro", &bg_escura)) return false;
+    /* vistas laterais: opcionais. Sem o bloco, a tela mostra o aviso de arte pendente. */
+    static const char *ARQ_X[3][2] = {{"views/esq_clara", "views/esq_escura"},
+                                      {"views/dir_clara", "views/dir_escura"},
+                                      {"views/tras_clara", "views/tras_escura"}};
+    for (int v = 0; v < 3; v++)
+        for (int e = 0; e < 2; e++) {
+            bg_vista[v][e] = NULL;
+            load_background(ARQ_X[v][e], &bg_vista[v][e]);
+        }
     for (int i = 0; i < AS_COUNT; i++)
         if (!load_sprite_embedded(sprite_names[i], &sprites[i])) return false;
 #else

@@ -1,0 +1,767 @@
+[
+  {
+    "id": 26,
+    "local": "Mirante",
+    "etapas": [
+      {
+        "fala": "Jovem: 'Subi na escada da caixa d'água para tirar uma foto e a escada travou. Estou no alto.'",
+        "pergunta": "O que você orienta?",
+        "opcoes": [
+          [
+            "Não tentar descer sozinho. Fique parado e espere o bombeiro",
+            1
+          ],
+          [
+            "Descer rápido, mas sem olhar para trás na escada",
+            0
+          ]
+        ],
+        "secs": 16
+      },
+      {
+        "fala": "Jovem: 'Estou com vertigem e não consigo me segurar direito.'",
+        "pergunta": "Qual o próximo passo?",
+        "opcoes": [
+          [
+            "Ficar de pé e se apoiar no corrimão da escada",
+            0
+          ],
+          [
+            "Sentar no chão da plataforma e se segurar nos dois lados",
+            1
+          ]
+        ],
+        "secs": 12
+      },
+      {
+        "fala": "Central: o bombeiro sobe pela escada de fora em oito minutos.",
+        "pergunta": "O que você diz?",
+        "opcoes": [
+          [
+            "Espere o bombeiro sem olhar para baixo e responda quando ele chamar",
+            1
+          ],
+          [
+            "Pule para a grade de proteção, que parece segura de longe",
+            0
+          ]
+        ],
+        "secs": 0
+      }
+    ]
+  },
+  {
+    "id": 27,
+    "local": "Ponte Velha",
+    "etapas": [
+      {
+        "fala": "Motorista: 'Meu pneu furou na ponte e tem uma criança no banco de trás.'",
+        "pergunta": "O que você orienta?",
+        "opcoes": [
+          [
+            "Trocar o pneu no acostamento sem sinalizar",
+            0
+          ],
+          [
+            "Ligar o pisca-alerta e tirar a criança pela calçada",
+            1
+          ]
+        ],
+        "secs": 16
+      },
+      {
+        "fala": "Motorista: 'Os carros estão passando muito perto.'",
+        "pergunta": "Como ele deve se proteger?",
+        "opcoes": [
+          [
+            "Sinalizar com o triângulo a cem metros e ficar do lado de fora",
+            1
+          ],
+          [
+            "Ficar dentro do carro com a criança e as portas trancadas",
+            0
+          ]
+        ],
+        "secs": 12
+      },
+      {
+        "fala": "Motorista: 'A criança está no meu colo. Ela está bem.'",
+        "pergunta": "O que você pede?",
+        "opcoes": [
+          [
+            "Que volte para o carro e siga viagem",
+            0
+          ],
+          [
+            "Que espere na calçada até a viatura chegar",
+            1
+          ]
+        ],
+        "secs": 0
+      }
+    ]
+  },
+  {
+    "id": 28,
+    "local": "Rua das Flores",
+    "etapas": [
+      {
+        "fala": "Vizinho: 'Ouvi alguém gritar socorro pela janela de uma casa escura. A luz da rua não funciona.'",
+        "pergunta": "O que você orienta?",
+        "opcoes": [
+          [
+            "Não entrar. Ficar do lado de fora e esperar a viatura",
+            1
+          ],
+          [
+            "Entrar pela porta dos fundos, que pode estar aberta",
+            0
+          ]
+        ],
+        "secs": 16
+      },
+      {
+        "fala": "Vizinho: 'Não tem luz nem na casa do lado. O relógio da praça também parou.'",
+        "pergunta": "Qual o próximo passo?",
+        "opcoes": [
+          [
+            "Ligar para o vizinho do outro lado para confirmar a luz",
+            0
+          ],
+          [
+            "Desligar o disjuntor da rua, se ele souber onde é",
+            1
+          ]
+        ],
+        "secs": 12
+      },
+      {
+        "fala": "Vizinho: 'Agora o grito parou. A porta da frente está aberta.'",
+        "pergunta": "O que você diz?",
+        "opcoes": [
+          [
+            "Continue do lado de fora e não entre na casa",
+            1
+          ],
+          [
+            "Entre devagar e procure quem gritou, sem tocar nas luzes",
+            0
+          ]
+        ],
+        "secs": 0
+      }
+    ]
+  },
+  {
+    "id": 29,
+    "local": "Rua Lima",
+    "etapas": [
+      {
+        "fala": "Operadora: 'Estou ouvindo uma voz falando baixo na frequência da central. Não é nosso canal.'",
+        "pergunta": "O que você pede?",
+        "opcoes": [
+          [
+            "Responder a voz pelo mesmo canal e perguntar o nome",
+            0
+          ],
+          [
+            "Silêncio na linha e checar a frequência antes de responder",
+            1
+          ]
+        ],
+        "secs": 16
+      },
+      {
+        "fala": "Operadora: 'A voz está dizendo um nome e um endereço. Parece da Vila Operária.'",
+        "pergunta": "Como você age?",
+        "opcoes": [
+          [
+            "Anote o nome e o endereço e avise a delegacia",
+            1
+          ],
+          [
+            "Diga à voz para ir até a central e ficar na linha",
+            0
+          ]
+        ],
+        "secs": 12
+      },
+      {
+        "fala": "Operadora: 'O sinal vem da região da Torre de Antena, a três quilômetros.'",
+        "pergunta": "O que você orienta?",
+        "opcoes": [
+          [
+            "Ir até a torre agora com um colega da delegacia de plantão",
+            0
+          ],
+          [
+            "Mandar checar a Torre de Antena com a polícia, sem subir sozinho",
+            1
+          ]
+        ],
+        "secs": 0
+      }
+    ]
+  },
+  {
+    "id": 30,
+    "local": "Av. Central",
+    "etapas": [
+      {
+        "fala": "Motorista: 'O carro está parado no engarrafamento, o aquecedor está ligado e a janela fechada. Minha esposa está tonta.'",
+        "pergunta": "Qual a primeira orientação?",
+        "opcoes": [
+          [
+            "Abrir as janelas e tirar a esposa do carro",
+            1
+          ],
+          [
+            "Desligar o carro e esperar a fila andar",
+            0
+          ]
+        ],
+        "secs": 16
+      },
+      {
+        "fala": "Motorista: 'Ela está com dor de cabeça e vomitou. Eu também estou estranho.'",
+        "pergunta": "O que você pede?",
+        "opcoes": [
+          [
+            "Que liguem o carro e ajustem o ar-condicionado na potência máxima",
+            0
+          ],
+          [
+            "Que os dois saiam do carro e fiquem na calçada, longe do escapamento",
+            1
+          ]
+        ],
+        "secs": 12
+      },
+      {
+        "fala": "Central: a ambulância está a dez minutos, pela Av. Central.",
+        "pergunta": "O que você diz?",
+        "opcoes": [
+          [
+            "Mantenha os dois do lado de fora e não voltem para o carro",
+            1
+          ],
+          [
+            "Voltem para o carro, que o ar está melhor lá dentro",
+            0
+          ]
+        ],
+        "secs": 0
+      }
+    ]
+  },
+  {
+    "id": 31,
+    "local": "Torre de Antena",
+    "etapas": [
+      {
+        "fala": "Homem, com a voz arrastada: 'Trabalhei na oficina do Tomás. Estou passando mal na beira da estrada.'",
+        "pergunta": "O que você orienta?",
+        "opcoes": [
+          [
+            "Dirigir até o posto mais próximo",
+            0
+          ],
+          [
+            "Sentar em lugar seguro e não dirigir",
+            1
+          ]
+        ],
+        "secs": 16
+      },
+      {
+        "fala": "Homem: 'Tem uma caixa de ferramentas embaixo da cadeira. Tem uma chave com o nome da linha 2.'",
+        "pergunta": "Como você segue?",
+        "opcoes": [
+          [
+            "Não mexer na caixa e pedir que a polícia veja",
+            1
+          ],
+          [
+            "Levar a chave para a delegacia sozinho",
+            0
+          ]
+        ],
+        "secs": 12
+      },
+      {
+        "fala": "Homem: 'Estou melhor. Mas tem uma ligação no meu celular, de um número sem nome.'",
+        "pergunta": "O que você diz?",
+        "opcoes": [
+          [
+            "Atenda com o viva-voz para ouvir quem está ligando",
+            0
+          ],
+          [
+            "Não atenda ligações estranhas até a equipe chegar",
+            1
+          ]
+        ],
+        "secs": 0
+      }
+    ]
+  },
+  {
+    "id": 32,
+    "local": "Rio Jacaré",
+    "etapas": [
+      {
+        "fala": "Mãe: 'Meu filho se perdeu na mata. Ele está ouvindo o sino da igreja, mas não sabe de onde vem.'",
+        "pergunta": "O que você orienta?",
+        "opcoes": [
+          [
+            "Que ande na direção do sino pela trilha leste",
+            1
+          ],
+          [
+            "Que siga o barulho do rio pela trilha mais curta",
+            0
+          ]
+        ],
+        "secs": 16
+      },
+      {
+        "fala": "Mãe: 'Ele disse que a trilha está escura e tem galhos no caminho.'",
+        "pergunta": "Qual o próximo passo?",
+        "opcoes": [
+          [
+            "Que continue andando devagar para não se perder",
+            0
+          ],
+          [
+            "Que pare se escurecer e fique onde está, chamando alto",
+            1
+          ]
+        ],
+        "secs": 12
+      },
+      {
+        "fala": "Mãe: 'Ele está perto de uma cerca. Acho que é a igreja.'",
+        "pergunta": "O que você decide?",
+        "opcoes": [
+          [
+            "Que espere ali até a viatura chegar pela estrada",
+            1
+          ],
+          [
+            "Que atravesse a cerca pela porteira aberta do lado",
+            0
+          ]
+        ],
+        "secs": 0
+      }
+    ]
+  },
+  {
+    "id": 33,
+    "local": "Estação",
+    "etapas": [
+      {
+        "fala": "Passageira: 'Tem um homem caído nos trilhos, do lado de um vagão aberto.'",
+        "pergunta": "O que você orienta?",
+        "opcoes": [
+          [
+            "Descer aos trilhos com cuidado e ajudá-lo a sair da linha",
+            0
+          ],
+          [
+            "Avisar a estação para parar o trem e não tentar tirar o homem da linha sozinha",
+            1
+          ]
+        ],
+        "secs": 16
+      },
+      {
+        "fala": "Passageira: 'O trem está a dez minutos da estação. Ele está buzinando.'",
+        "pergunta": "Qual o próximo passo?",
+        "opcoes": [
+          [
+            "Acionar o aviso de emergência na plataforma",
+            1
+          ],
+          [
+            "Esperar o trem chegar e ver o que acontece",
+            0
+          ]
+        ],
+        "secs": 12
+      },
+      {
+        "fala": "Passageira: 'Tiraram o homem da linha. Ele está acordado, mas sangrando na cabeça.'",
+        "pergunta": "O que você pede?",
+        "opcoes": [
+          [
+            "Que o leve até a plataforma apoiado no próprio braço",
+            0
+          ],
+          [
+            "Que pressione a ferida com um pano e não deixe ele se levantar",
+            1
+          ]
+        ],
+        "secs": 0
+      }
+    ]
+  },
+  {
+    "id": 34,
+    "local": "Escola",
+    "etapas": [
+      {
+        "fala": "Vigia: 'O alarme disparou e o corredor da escola está com a luz acesa. O zelador está de férias.'",
+        "pergunta": "O que você orienta?",
+        "opcoes": [
+          [
+            "Não entrar e esperar a polícia",
+            1
+          ],
+          [
+            "Entrar para desligar o alarme",
+            0
+          ]
+        ],
+        "secs": 16
+      },
+      {
+        "fala": "Vigia: 'Tem um bilhete preso na porta da sala de aula, com letra à mão.'",
+        "pergunta": "O que você pede?",
+        "opcoes": [
+          [
+            "Que tire uma foto do bilhete e envie para você",
+            0
+          ],
+          [
+            "Que leia o bilhete para você sem tocar nele",
+            1
+          ]
+        ],
+        "secs": 12
+      },
+      {
+        "fala": "Vigia: 'O bilhete diz: Não deixe a linha aberta sem ninguém.'",
+        "pergunta": "Como você interpreta?",
+        "opcoes": [
+          [
+            "Alguém deixou a linha aberta de propósito, e a polícia precisa ver isso",
+            1
+          ],
+          [
+            "É só um aviso antigo, deixado por algum funcionário da escola",
+            0
+          ]
+        ],
+        "secs": 0
+      }
+    ]
+  },
+  {
+    "id": 35,
+    "local": "Delegacia",
+    "etapas": [
+      {
+        "fala": "Plantonista: 'Procuro o relatório de uma noite de oito anos atrás. Sumiu do arquivo.'",
+        "pergunta": "O que você orienta?",
+        "opcoes": [
+          [
+            "Que procure o relatório no armário, sem levar nada para casa",
+            0
+          ],
+          [
+            "Que procure no armário da sala de registros, sem mexer em outros papéis",
+            1
+          ]
+        ],
+        "secs": 16
+      },
+      {
+        "fala": "Plantonista: 'Achei uma cópia de carta de demissão. A data é de um dia em que ele estava de folga.'",
+        "pergunta": "Como você interpreta?",
+        "opcoes": [
+          [
+            "Alguém forjou a data para parecer que ele estava presente",
+            1
+          ],
+          [
+            "A data pode estar errada, por causa de um erro antigo de digitação",
+            0
+          ]
+        ],
+        "secs": 12
+      },
+      {
+        "fala": "Plantonista: 'A assinatura é de um supervisor. O nome dele está no protocolo de fila.'",
+        "pergunta": "O que você pede?",
+        "opcoes": [
+          [
+            "Que destrua a cópia antes que alguém veja",
+            0
+          ],
+          [
+            "Que guarde a cópia e avise o delegado de manhã",
+            1
+          ]
+        ],
+        "secs": 0
+      }
+    ]
+  },
+  {
+    "id": 36,
+    "local": "Estação",
+    "etapas": [
+      {
+        "fala": "Funcionário: 'A plataforma está cheia. O último trem atrasou e um homem está gritando que o sinal não passa.'",
+        "pergunta": "O que você orienta?",
+        "opcoes": [
+          [
+            "Pedir a todos que fiquem na plataforma e chamar a polícia",
+            1
+          ],
+          [
+            "Mandar todos descerem para a rua e ficarem em grupos",
+            0
+          ]
+        ],
+        "secs": 16
+      },
+      {
+        "fala": "Funcionário: 'Estão se empurrando perto da escada. Tem crianças no meio.'",
+        "pergunta": "Qual o próximo passo?",
+        "opcoes": [
+          [
+            "Pedir que os adultos empurrem a multidão para trás",
+            0
+          ],
+          [
+            "Pedir que as crianças sejam levadas para o fim da plataforma",
+            1
+          ]
+        ],
+        "secs": 12
+      },
+      {
+        "fala": "Funcionário: 'A polícia chegou. O homem parou de gritar.'",
+        "pergunta": "O que você diz?",
+        "opcoes": [
+          [
+            "Que ele seja levado com cuidado e a plataforma seja liberada aos poucos",
+            1
+          ],
+          [
+            "Que a plataforma seja fechada de vez e o trem cancelado hoje",
+            0
+          ]
+        ],
+        "secs": 0
+      }
+    ]
+  },
+  {
+    "id": 37,
+    "local": "Igreja",
+    "etapas": [
+      {
+        "fala": "Dona Teresa: 'Quero registrar o nome do meu filho. Ele morreu na Vila Operária, oito anos atrás.'",
+        "pergunta": "O que você responde?",
+        "opcoes": [
+          [
+            "Dizer que vai passar o caso para o arquivo da central",
+            0
+          ],
+          [
+            "Registrar o nome e encaminhar o caso à delegacia",
+            1
+          ]
+        ],
+        "secs": 16
+      },
+      {
+        "fala": "Dona Teresa: 'Tenho um recorte de jornal que diz que houve demora. Tem uma palavra escrita à mão.'",
+        "pergunta": "O que você pede?",
+        "opcoes": [
+          [
+            "Que mostre a palavra para a polícia, sem mandar a foto pelo rádio",
+            1
+          ],
+          [
+            "Que leia tudo pelo rádio e conte com calma o que estiver escrito",
+            0
+          ]
+        ],
+        "secs": 12
+      },
+      {
+        "fala": "Dona Teresa: 'A palavra é demora. Eu nunca esqueci.'",
+        "pergunta": "Como você fecha a ligação?",
+        "opcoes": [
+          [
+            "Dizer que vai ver o que pode fazer e ligar depois",
+            0
+          ],
+          [
+            "Agradecer, passar o caso para a delegacia e manter o número dela",
+            1
+          ]
+        ],
+        "secs": 0
+      }
+    ]
+  },
+  {
+    "id": 38,
+    "local": "Quartel dos Bombeiros",
+    "etapas": [
+      {
+        "fala": "Bombeiro: 'Achei uma marcação em lápis no mapa da parede. Diz que uma ligação entrou na fila às 23h45.'",
+        "pergunta": "O que você orienta?",
+        "opcoes": [
+          [
+            "Confirmar só o que estiver no registro e pedir o caderno",
+            1
+          ],
+          [
+            "Dizer que a marcação pode ter sido feita por alguém da equipe",
+            0
+          ]
+        ],
+        "secs": 16
+      },
+      {
+        "fala": "Bombeiro: 'O caderno diz que a ligação entrou às 23h55, depois da chegada da equipe.'",
+        "pergunta": "Qual o próximo passo?",
+        "opcoes": [
+          [
+            "Escolher a hora que aparece em mais registros da noite",
+            0
+          ],
+          [
+            "Anotar as duas horas e levar as duas versões para a delegacia",
+            1
+          ]
+        ],
+        "secs": 12
+      },
+      {
+        "fala": "Bombeiro: 'Isso significa que a equipe demorou por causa da fila.'",
+        "pergunta": "O que você responde?",
+        "opcoes": [
+          [
+            "Que essa conclusão cabe à investigação, com os registros em mãos",
+            1
+          ],
+          [
+            "Que a culpa é do supervisor e o caso está encerrado",
+            0
+          ]
+        ],
+        "secs": 0
+      }
+    ]
+  },
+  {
+    "id": 39,
+    "local": "Cemitério Velho",
+    "etapas": [
+      {
+        "fala": "Homem: 'Estou visitando um túmulo e de repente fiquei tonto. Pus a mão no peito.'",
+        "pergunta": "O que você orienta?",
+        "opcoes": [
+          [
+            "Levantar e andar até o portão para receber a ambulância",
+            0
+          ],
+          [
+            "Deitar com a cabeça um pouco elevada e chamar a ambulância",
+            1
+          ]
+        ],
+        "secs": 16
+      },
+      {
+        "fala": "Homem: 'Estou suando frio e a respiração está curta.'",
+        "pergunta": "Qual o próximo passo?",
+        "opcoes": [
+          [
+            "Afrouxar a roupa e não deixar ele fazer esforço",
+            1
+          ],
+          [
+            "Dar um copo de água e deixar ele se sentar no chão",
+            0
+          ]
+        ],
+        "secs": 12
+      },
+      {
+        "fala": "Central: a ambulância chega pela Av. Central em oito minutos.",
+        "pergunta": "O que você diz?",
+        "opcoes": [
+          [
+            "Carregue o homem até a rua, onde a ambulância pode chegar",
+            0
+          ],
+          [
+            "Espere a ambulância e não deixe ninguém mexer nele",
+            1
+          ]
+        ],
+        "secs": 0
+      }
+    ]
+  },
+  {
+    "id": 40,
+    "local": "Cabine",
+    "etapas": [
+      {
+        "fala": "Vitor Lacerda: 'Eu sei que você abriu a caixa de cartas. Quero que você lembre o nome de quem esperou.'",
+        "pergunta": "O que você responde?",
+        "opcoes": [
+          [
+            "Ouvir até o fim e anotar o nome que ele disser",
+            1
+          ],
+          [
+            "Desligar a linha e chamar a polícia com o número dele",
+            0
+          ]
+        ],
+        "secs": 16
+      },
+      {
+        "fala": "Vitor Lacerda: 'Eles deixaram a Vila Operária na fila. Eu fui demitido por isso, e não foi culpa minha.'",
+        "pergunta": "Como você segue?",
+        "opcoes": [
+          [
+            "Dizer que ele está confundindo as coisas",
+            0
+          ],
+          [
+            "Pedir provas e deixar que ele conte o que aconteceu",
+            1
+          ]
+        ],
+        "secs": 12
+      },
+      {
+        "fala": "Vitor Lacerda: 'Você tem o mapa, o armário e o quadro. Use o que tem antes de amanhecer.'",
+        "pergunta": "O que você decide fazer com as provas?",
+        "opcoes": [
+          [
+            "Entregar as provas à delegacia antes de amanhecer",
+            1
+          ],
+          [
+            "Apagar o registro da linha e esquecer",
+            0
+          ]
+        ],
+        "secs": 0
+      }
+    ]
+  }
+]

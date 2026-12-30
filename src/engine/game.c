@@ -36,432 +36,432 @@ static const int LETTER_WHEN[2] = {20, 65};
 /* Casos: 1 etapa de ligacao + etapas no local (quando ha) */
 static const CaseDef CASES[MAX_CASES] = {
     { "Rua Amora", 10, 8, {
-        { "Dona Marta: 'Tem alguém forçando a fechadura do quarto. Meu filho está comigo e eu não consigo sair.'",
+        { "Dona Marta: 'Oi, a central está aí? Estou com medo.'\nVocê: 'Estou aqui, Dona Marta. Pode falar, o que está acontecendo?'\nDona Marta: 'Tem alguém forçando a fechadura do quarto. Meu filho está comigo e eu não consigo sair.'",
           "O que você diz a ela?", 16, 3,
-          {"Trancar o quarto e ficar longe da porta", "Pular pela janela do segundo andar", "Ligar 190 e manter a linha aberta"},
+          {"Eu peço que ela tranque o quarto e fique longe da porta", "Eu digo para ela pular pela janela do segundo andar", "Eu peço que ela mantenha a linha aberta e ligue para o 190"},
           {1, 0, 1}, 1 },
         { "A viatura parte da Av. Central. A Rua Amora tem uma só entrada, e a praça fica ao lado da casa.",
           "Qual caminho a viatura deve tomar?", 12, 2,
-          {"Seguir pela Av. Central e parar na frente da casa", "Subir pela Praça Sul e entrar pela rua de trás", ""},
+          {"Eu mando a viatura seguir pela Av. Central e parar na frente da casa", "Eu mando subir pela Praça Sul e entrar pela rua de trás", ""},
           {0, 1, 0}, 0 },
         { "Ela ouve o homem batendo na porta da cozinha e pergunta se pode abrir a janela.",
           "O que você responde?", 0, 2,
-          {"Diga para ficar no quarto com o filho", "Diga para abrir a janela e gritar", ""},
+          {"Eu digo para ela ficar no quarto com o filho", "Eu digo para ela abrir a janela e gritar", ""},
           {1, 0, 0}, 0 },
         { "Ela diz que o homem parou de bater. Silêncio.",
           "Ela deve verificar a sala?", 14, 2,
-          {"Sim, peça para ver pela fresta da porta", "Não, peça para ficar parada e esperar a viatura", ""},
+          {"Eu peço que ela veja pela fresta da porta", "Eu peço que ela fique parada e espere a viatura", ""},
           {0, 1, 0}, 0 },
         { "A viatura avisa: está a duas quadras. Pelo mapa, a equipe pode entrar pelos fundos.",
           "Por onde a equipe entra?", 12, 2,
-          {"Pelos fundos, pela Praça Sul", "Pela frente, pela Av. Central", ""},
+          {"Eu mando entrar pelos fundos, pela Praça Sul", "Eu mando entrar pela frente, pela Av. Central", ""},
           {1, 0, 0}, 1 },
         { "Dona Marta: 'Ouvi uma voz perguntando pelo meu filho!'",
           "Como você acalma a situação?", 0, 2,
-          {"Desligue para ela se esconder", "Pergunte o nome da voz e fique na linha", ""},
+          {"Eu peço que ela desligue e se esconda", "Eu pergunto o nome da voz e peço que ela fique na linha", ""},
           {0, 1, 0}, 0 },
         { "A equipe chega aos fundos. A fechadura cede pouco.",
           "Como a equipe age?", 10, 2,
-          {"Recuar pela Praça Sul e avisar a central", "Entrar sem avisar ninguém", ""},
+          {"Eu mando recuar pela Praça Sul e avisar a central", "Eu mando entrar sem avisar ninguém", ""},
           {1, 0, 0}, 0 },
         { "Reviravolta: a voz era do vizinho, que tinha perdido a chave. O homem está sob a viatura.",
           "Como você encerra a ocorrência?", 0, 2,
-          {"Mandar prender o homem sem verificar", "Pedir para a equipe confirmar a identidade antes de agir", ""},
+          {"Eu mando prender o homem sem verificar", "Eu peço para a equipe confirmar a identidade antes de agir", ""},
           {0, 1, 0}, 0 } } },
     { "Av. Central", 45, 8, {
-        { "Taxista: 'Um homem me segue desde a Av. Central. Ele parou atrás de mim no semáforo.'",
+        { "Taxista: 'Oi, a central está aí? Estou na Av. Central.'\nVocê: 'Estou aqui. Me diga o que está acontecendo.'\nTaxista: 'Um homem me segue desde a Av. Central. Ele parou atrás de mim no semáforo.'",
           "Para onde você orienta o motorista?", 14, 3,
-          {"Parar no meio da rua e apagar os faróis", "Seguir até o Mercado, onde há gente na rua", "Virar na Rua Amora, que está deserta"},
+          {"Eu oriento parar no meio da rua e apagar os faróis", "Eu oriento seguir até o Mercado, onde há gente na rua", "Eu oriento virar na Rua Amora, que está deserta"},
           {0, 1, 0}, 1 },
         { "Ele chega ao Mercado. A Ponte Velha fica a uma quadra dali, e a Rua Lima é o caminho mais longo.",
           "O que você orienta agora?", 12, 2,
-          {"Entrar na loja aberta e pedir ajuda ao caixa", "Seguir sozinho pela Ponte Velha, sem avisar a central", ""},
+          {"Eu oriento entrar na loja aberta e pedir ajuda ao caixa", "Eu oriento seguir sozinho pela Ponte Velha, sem avisar a central", ""},
           {1, 0, 0}, 0 },
         { "O homem continua atrás do táxi, mas agora desvia para a Rua Lima.",
           "Você pede para o motorista seguir como?", 0, 2,
-          {"Entrar na Rua Lima para tirar o homem do caminho", "Voltar pela Av. Central, sem entrar na Rua Lima", ""},
+          {"Eu peço para entrar na Rua Lima e tirar o homem do caminho", "Eu peço para voltar pela Av. Central, sem entrar na Rua Lima", ""},
           {0, 1, 0}, 0 },
         { "A patrulha informa que está na Rua Lima, a duas quadras.",
           "Qual ponto de encontro você indica?", 14, 2,
-          {"Na frente do Mercado, sob a luz", "No estacionamento escuro da Estação", ""},
+          {"Eu indico na frente do Mercado, sob a luz", "Eu indico o estacionamento escuro da Estação", ""},
           {1, 0, 0}, 0 },
         { "O motorista ouve o homem gritando na calçada.",
           "Você orienta o motorista a descer?", 14, 2,
-          {"Sim, desça para ver de perto", "Não, fique dentro do carro e trave as portas", ""},
+          {"Eu oriento descer para ver de perto", "Eu oriento ficar dentro do carro e trancar as portas", ""},
           {0, 1, 0}, 1 },
         { "A patrulha chega ao Mercado. O homem fugiu para a Rua Lima.",
           "Qual rota a patrulha deve seguir?", 12, 2,
-          {"Descer a Rua Lima até a Av. Central", "Seguir pela Estação e contornar a Ponte Velha", ""},
+          {"Eu mando descer a Rua Lima até a Av. Central", "Eu mando seguir pela Estação e contornar a Ponte Velha", ""},
           {1, 0, 0}, 0 },
         { "Reviravolta: o homem era um jornalista que seguia o táxi havia dias, por causa de uma reportagem.",
           "Como você trata a informação?", 0, 2,
-          {"Enviar a informação para a imprensa agora", "Confirmar com a patrulha antes de acusá-lo", ""},
+          {"Eu envio a informação para a imprensa agora", "Eu confirmo com a patrulha antes de acusá-lo", ""},
           {0, 1, 0}, 0 },
         { "Ele deixa um bilhete no para-brisa do táxi, com o nome de quem o demitiu.",
           "O que você faz com o bilhete?", 10, 2,
-          {"Guardar e pedir que a central investigue", "Jogar fora e seguir viagem", ""},
+          {"Eu peço que a central guarde o bilhete e investigue", "Eu digo para jogar fora e seguir viagem", ""},
           {1, 0, 0}, 0 } } },
     { "Rua Lima", 80, 8, {
-        { "Garoto: 'Acordei no porta-malas de um carro. Ouço duas vozes lá fora.'",
+        { "Garoto: 'Oi, você está na central? Estou com medo.'\nVocê: 'Estou aqui. Fique calmo e me diga onde você está.'\nGaroto: 'Acordei no porta-malas de um carro. Ouço duas vozes lá fora.'",
           "Qual é a primeira orientação?", 16, 3,
-          {"Peça para gritar para chamar atenção", "Peça para bater devagar no fundo", "Peça para ele ficar quieto e sentir a trava"},
+          {"Eu peço para ele gritar para chamar atenção", "Eu peço para ele bater devagar no fundo", "Eu peço para ele ficar quieto e sentir a trava"},
           {0, 1, 1}, 1 },
         { "O carro foi visto na Rua Lima, indo para a Av. Central. As duas ruas se encontram na esquina.",
           "Qual rota a viatura deve tomar?", 12, 2,
-          {"Contornar pela Estação", "Descer a Rua Lima até a Av. Central", ""},
+          {"Eu mando contornar pela Estação", "Eu mando descer a Rua Lima até a Av. Central", ""},
           {0, 1, 0}, 0 },
         { "Ele diz que o carro parou e alguém abriu o porta-malas por um segundo.",
           "Ele deve fazer o quê?", 0, 2,
-          {"Ficar encolhido e não fazer barulho", "Chutar a tampa para chamar atenção", ""},
+          {"Eu peço para ele ficar encolhido e não fazer barulho", "Eu peço para ele chutar a tampa para chamar atenção", ""},
           {1, 0, 0}, 0 },
         { "A patrulha vê o carro entrar na Ponte Velha, uma pista estreita.",
           "Qual decisão final?", 12, 2,
-          {"Entrar atrás do carro sem aguardar apoio", "Fechar a ponte pela Rua Lima e cercar o carro", ""},
+          {"Eu mando entrar atrás do carro sem aguardar apoio", "Eu mando fechar a ponte pela Rua Lima e cercar o carro", ""},
           {0, 1, 0}, 0 },
         { "O garoto ouve uma das vozes dizer o nome dele.",
           "Você orienta o garoto como?", 14, 2,
-          {"Diga para não responder e ficar imóvel", "Diga para responder e perguntar quem é", ""},
+          {"Eu digo para ele não responder e ficar imóvel", "Eu digo para ele responder e perguntar quem é", ""},
           {1, 0, 0}, 1 },
         { "Reviravolta: o garoto não estava sozinho. Há outra pessoa no porta-malas, desacordada.",
           "Você muda o pedido de ajuda?", 10, 2,
-          {"Manter só a patrulha", "Pedir ambulância junto com a patrulha", ""},
+          {"Eu mantenho só a patrulha", "Eu peço ambulância junto com a patrulha", ""},
           {0, 1, 0}, 0 },
         { "A patrulha intercepta o carro na ponte. O motorista tenta fugir a pé.",
           "Como a patrulha age?", 0, 2,
-          {"Cercar a saída da ponte e pedir reforço", "Perseguir sozinho", ""},
+          {"Eu mando cercar a saída da ponte e pedir reforço", "Eu mando perseguir sozinho", ""},
           {1, 0, 0}, 0 },
         { "A equipe abre o porta-malas. Há uma carta escrita à mão, com o nome da Rua Lima.",
           "O que você faz com a carta?", 0, 2,
-          {"Deixar com o motorista", "Pedir que a equipe envie a carta para a central", ""},
+          {"Eu mando deixar a carta com o motorista", "Eu peço que a equipe envie a carta para a central", ""},
           {0, 1, 0}, 0 } } },
     { "Mercado", 115, 8, {
-        { "Caixa: 'Tem fumaça na câmara fria e a porta de trás está trancada.'",
+        { "Caixa: 'Oi, a central está aí? Estou no mercado.'\nVocê: 'Estou aqui. O que está acontecendo no mercado?'\nCaixa: 'Tem fumaça na câmara fria e a porta de trás está trancada.'",
           "Qual é a orientação?", 14, 3,
-          {"Sair pela frente e chamar os bombeiros", "Descer até a câmara para ver", "Esperar sem sair do balcão"},
+          {"Eu oriento sair pela frente e chamar os bombeiros", "Eu oriento descer até a câmara para ver", "Eu oriento esperar sem sair do balcão"},
           {1, 0, 0}, 1 },
         { "Os bombeiros pedem a rota. A Praça Sul está bloqueada por obras.",
           "Qual rota os bombeiros devem seguir?", 12, 2,
-          {"Pela Rua Lima e pela Av. Central", "Pela Praça Sul, que é mais curta", ""},
+          {"Eu indico a Rua Lima e a Av. Central", "Eu indico a Praça Sul, que é mais curta", ""},
           {1, 0, 0}, 0 },
         { "O caixa diz que o alarme da câmara tocou e parou de repente.",
           "O que ele faz?", 0, 2,
-          {"Abrir a câmara para verificar", "Não entrar e afastar os clientes", ""},
+          {"Eu peço que ele abra a câmara para verificar", "Eu peço que ele não entre e afaste os clientes", ""},
           {0, 1, 0}, 0 },
         { "A fumaça aumenta e chega ao corredor de congelados.",
           "Você manda evacuar?", 12, 2,
-          {"Sim, evacuar pela frente, com cuidado", "Não, deixe as pessoas onde estão", ""},
+          {"Eu mando evacuar pela frente, com cuidado", "Eu digo para deixar as pessoas onde estão", ""},
           {1, 0, 0}, 0 },
         { "Um cliente diz que há uma criança no depósito.",
           "Como você orienta?", 14, 2,
-          {"Entrar sozinho para procurar", "Avisar os bombeiros e pedir que entrem pelos fundos", ""},
+          {"Eu digo para ele entrar sozinho para procurar", "Eu peço que avise os bombeiros e peça que entrem pelos fundos", ""},
           {0, 1, 0}, 1 },
         { "Os bombeiros avisam que os fundos estão trancados por fora.",
           "Você orienta como?", 10, 2,
-          {"Peça a chave ao gerente, que está no estoque", "Mande arrombar sem esperar", ""},
+          {"Eu peço a chave ao gerente, que está no estoque", "Eu mando arrombar sem esperar", ""},
           {1, 0, 0}, 0 },
         { "Reviravolta: o gerente é quem trancou a porta, para roubar o estoque.",
           "Como lidar com ele?", 0, 2,
-          {"Ir até ele sozinho", "Manter a polícia na linha e não confrontar", ""},
+          {"Eu vou até ele sozinho", "Eu mantenho a polícia na linha e não confronto ele", ""},
           {0, 1, 0}, 0 },
         { "A criança é encontrada perto da câmara, com tosse, mas viva.",
           "Qual é a orientação final?", 0, 2,
-          {"Levar a criança para a ambulância, longe da fumaça", "Deixar a criança no depósito", ""},
+          {"Eu mando levar a criança para a ambulância, longe da fumaça", "Eu digo para deixar a criança no depósito", ""},
           {1, 0, 0}, 0 } } },
     { "Hospital", 150, 8, {
-        { "Enfermeira: 'Um paciente sumiu do quarto e alguém anda pelo corredor do andar 2.'",
+        { "Enfermeira: 'Oi, a central está aí? Estou no hospital.'\nVocê: 'Estou aqui. O que está acontecendo?'\nEnfermeira: 'Um paciente sumiu do quarto e alguém anda pelo corredor do andar 2.'",
           "O que você diz?", 14, 2,
-          {"Chamar a segurança pelo ramal 22 e ficar na linha", "Ir sozinha procurar", ""},
+          {"Eu digo para chamar a segurança pelo ramal 22 e ficar na linha", "Eu digo para ir sozinha procurar", ""},
           {1, 0, 0}, 1 },
         { "A segurança pede a planta do andar. Há uma escada de serviço perto do quarto.",
           "Por onde a segurança sobe?", 12, 2,
-          {"Pelo elevador, que é mais rápido", "Pela escada de serviço, sem usar o elevador", ""},
+          {"Eu mando subir pelo elevador, que é mais rápido", "Eu mando subir pela escada de serviço, sem usar o elevador", ""},
           {0, 1, 0}, 0 },
         { "A enfermeira ouve passos na escada.",
           "Ela fica onde?", 0, 2,
-          {"No posto, trancada com os pacientes", "No corredor, perto da porta", ""},
+          {"Eu peço que ela fique no posto, trancada com os pacientes", "Eu peço que ela fique no corredor, perto da porta", ""},
           {1, 0, 0}, 0 },
         { "A segurança encontra o paciente de pijama, no subsolo, perto da lavanderia.",
           "Como ele deve ser trazido?", 12, 2,
-          {"Pedir para ele seguir sozinho", "Pedir para ele ficar parado e esperar a equipe", ""},
+          {"Eu peço para ele seguir sozinho", "Eu peço para ele ficar parado e esperar a equipe", ""},
           {0, 1, 0}, 0 },
         { "O paciente diz que alguém o mandou sair.",
           "Você pergunta quem?", 14, 2,
-          {"Pedir o nome e checar com a enfermaria", "Dizer que não importa agora", ""},
+          {"Eu peço o nome e checo com a enfermaria", "Eu digo que não importa agora", ""},
           {1, 0, 0}, 1 },
         { "A segurança vê um vulto na lavanderia.",
           "Como a equipe age?", 10, 2,
-          {"Entrar para ver de perto", "Recuar até a escada e chamar reforço", ""},
+          {"Eu mando entrar para ver de perto", "Eu mando recuar até a escada e chamar reforço", ""},
           {0, 1, 0}, 0 },
         { "Reviravolta: o vulto é um funcionário que voltou para buscar um celular esquecido.",
           "Como encerrar?", 0, 2,
-          {"Confirmar a identidade antes de qualquer ação", "Tirar o funcionário do prédio à força", ""},
+          {"Eu peço para confirmar a identidade antes de qualquer ação", "Eu mando tirar o funcionário do prédio à força", ""},
           {1, 0, 0}, 0 },
         { "O paciente está seguro. Ele pede para ligar para a filha.",
           "Você autoriza?", 0, 2,
-          {"Não, a ligação pode atrasar o atendimento", "Sim, depois que a enfermagem confirmar", ""},
+          {"Eu digo que não, a ligação pode atrasar o atendimento", "Eu autorizo, depois que a enfermagem confirmar", ""},
           {0, 1, 0}, 0 } } },
     { "Ponte Velha", 185, 8, {
-        { "Motorista: 'A água subiu até a janela. Estou preso perto da ponte velha.'",
+        { "Motorista: 'Oi, a central está aí? Estou perto da ponte velha.'\nVocê: 'Estou aqui. Onde exatamente você está?'\nMotorista: 'A água subiu até a janela. Estou preso no carro.'",
           "Para onde você manda o resgate?", 14, 3,
-          {"Direto pela ponte, que parece mais curta", "Pela Rua das Flores, do outro lado da praça", "Pela Rua Lima, subindo até a Av. Central"},
+          {"Eu mando direto pela ponte, que parece mais curta", "Eu mando pela Rua das Flores, do outro lado da praça", "Eu mando pela Rua Lima, subindo até a Av. Central"},
           {0, 0, 1}, 1 },
         { "A equipe chega à Av. Central. Um caminhão tombado bloqueia a esquina.",
           "Qual desvio a equipe deve tomar?", 12, 2,
-          {"Descer até o Mercado e entrar pelo lado de dentro", "Atravessar a praça pela frente do caminhão", ""},
+          {"Eu mando descer até o Mercado e entrar pelo lado de dentro", "Eu mando atravessar a praça pela frente do caminhão", ""},
           {1, 0, 0}, 0 },
         { "O motorista diz que o carro está afundando pela traseira.",
           "O que ele faz?", 0, 2,
-          {"Esperar a água parar", "Desafivelar o cinto e abrir a janela", ""},
+          {"Eu peço que ele espere a água parar", "Eu peço que ele desafivele o cinto e abra a janela", ""},
           {0, 1, 0}, 0 },
         { "A equipe avista o carro, já com a água na altura da porta.",
           "Quem entra primeiro?", 12, 2,
-          {"Um bombeiro com corda, pela janela", "O resgate entra direto pela porta", ""},
+          {"Eu mando um bombeiro com corda entrar pela janela", "Eu mando o resgate entrar direto pela porta", ""},
           {1, 0, 0}, 0 },
         { "Ele pede para a equipe levar o cachorro dele.",
           "O que você diz?", 14, 2,
-          {"Diga para levar o cachorro também", "Diga que a prioridade é o motorista", ""},
+          {"Eu digo para levar o cachorro também", "Eu digo que a prioridade é o motorista", ""},
           {0, 1, 0}, 1 },
         { "A corda é presa, e o carro se move alguns centímetros.",
           "A equipe puxa agora?", 10, 2,
-          {"Não, esperar a correnteza diminuir", "Sim, puxar já", ""},
+          {"Eu digo para não puxar e esperar a correnteza diminuir", "Eu digo para puxar já", ""},
           {1, 0, 0}, 0 },
         { "Reviravolta: a ponte está cedendo. Há uma segunda pessoa presa no banco de trás.",
           "O que você orienta?", 0, 2,
-          {"Ignorar a segunda pessoa", "Avisar a equipe e puxar as duas pessoas com cuidado", ""},
+          {"Eu mando ignorar a segunda pessoa", "Eu peço para avisar a equipe e puxar as duas pessoas com cuidado", ""},
           {0, 1, 0}, 0 },
         { "O motorista e a outra pessoa saem vivos. A equipe pede que aguardem o socorro.",
           "Você encerra com qual orientação?", 0, 2,
-          {"Manter a calma e aguardar o socorro sentados", "Sair do carro e atravessar a ponte", ""},
+          {"Eu peço que mantenham a calma e aguardem o socorro sentados", "Eu digo para sair do carro e atravessar a ponte", ""},
           {1, 0, 0}, 0 } } },
     { "Rua das Flores", 220, 8, {
-        { "Idoso: 'Caí na escada e não consigo levantar. Sinto cheiro forte de gás vindo do porão.'",
+        { "Idoso: 'Oi, a central está aí? Estou com dificuldade.'\nVocê: 'Estou aqui. O senhor está seguro? Me diga o que houve.'\nIdoso: 'Caí na escada e não consigo levantar. Sinto cheiro forte de gás vindo do porão.'",
           "Qual é a primeira ordem?", 14, 3,
-          {"Sair de casa, ficar na rua e não acender nada", "Acender a lanterna para enxergar o porão", "Voltar ao porão para fechar o registro"},
+          {"Eu mando sair de casa, ficar na rua e não acender nada", "Eu mando acender a lanterna para enxergar o porão", "Eu mando voltar ao porão para fechar o registro"},
           {1, 0, 0}, 1 },
         { "Os bombeiros pedem a rota. A Praça Sul está bloqueada por obras.",
           "Qual rota você passa?", 12, 2,
-          {"Pela Praça Sul, que é o caminho habitual", "Pela Rua das Flores até o Hospital, sem passar pela Praça Sul", ""},
+          {"Eu passo pela Praça Sul, que é o caminho habitual", "Eu passo pela Rua das Flores até o Hospital, sem passar pela Praça Sul", ""},
           {0, 1, 0}, 0 },
         { "O idoso diz que ouviu um barulho no porão.",
           "Você orienta?", 0, 2,
-          {"Afaste-se da escada e não toque em interruptores", "Desça para verificar", ""},
+          {"Eu oriento a se afastar da escada e não tocar em interruptores", "Eu oriento a descer para verificar", ""},
           {1, 0, 0}, 0 },
         { "Os bombeiros chegam à esquina da rua.",
           "Quem entra primeiro?", 12, 2,
-          {"Equipe pela janela dos fundos", "Equipe com detector de gás, pela porta da frente", ""},
+          {"Eu mando a equipe entrar pela janela dos fundos", "Eu mando a equipe com detector de gás entrar pela porta da frente", ""},
           {0, 1, 0}, 0 },
         { "O idoso pergunta se pode pegar os remédios.",
           "Você responde?", 14, 2,
-          {"Não, espere a equipe", "Sim, rápido e sem acender luz", ""},
+          {"Eu digo que não, para esperar a equipe", "Eu digo que sim, rápido e sem acender luz", ""},
           {1, 0, 0}, 1 },
         { "Há uma fagulha no porão, e a equipe recua.",
           "Como reorganizar?", 10, 2,
-          {"Esperar sem cortar nada", "Afastar todos da casa e cortar o fornecimento na rua", ""},
+          {"Eu peço que esperem sem cortar nada", "Eu mando afastar todos da casa e cortar o fornecimento na rua", ""},
           {0, 1, 0}, 0 },
         { "Reviravolta: o gás vem de uma tubulação do vizinho, não de casa.",
           "Qual é o novo alvo?", 0, 2,
-          {"Avisar a empresa de gás e os vizinhos", "Ignorar, já que a casa dele parece segura", ""},
+          {"Eu aviso a empresa de gás e os vizinhos", "Eu ignoro, já que a casa dele parece segura", ""},
           {1, 0, 0}, 0 },
         { "O idoso está fora de casa, com a equipe. A rua pode ser liberada.",
           "Você libera a rua?", 0, 2,
-          {"Não, aguarde outro dia", "Sim, depois da confirmação do detector", ""},
+          {"Eu digo que não, que aguardem outro dia", "Eu libero, depois da confirmação do detector", ""},
           {0, 1, 0}, 0 } } },
     { "Estação", 255, 8, {
-        { "Rapaz: 'Perdi o trem e um homem me ofereceu carona no estacionamento.'",
+        { "Rapaz: 'Oi, a central está aí? Estou na estação.'\nVocê: 'Estou aqui. Você está seguro? Me conta o que aconteceu.'\nRapaz: 'Perdi o trem e um homem me ofereceu carona no estacionamento.'",
           "Qual é a orientação?", 14, 2,
-          {"Aceitar a carona para não ficar sozinho", "Ir ao guichê e pedir ajuda", ""},
+          {"Eu oriento aceitar a carona para não ficar sozinho", "Eu oriento ir ao guichê e pedir ajuda", ""},
           {0, 1, 0}, 1 },
         { "O guichê está fechado. O homem ainda está no estacionamento.",
           "Para onde o rapaz vai?", 12, 2,
-          {"Para a sala de embarque, onde há câmeras", "Para a rua escura, até o ponto de ônibus", ""},
+          {"Eu mando ir para a sala de embarque, onde há câmeras", "Eu mando ir para a rua escura, até o ponto de ônibus", ""},
           {1, 0, 0}, 0 },
         { "O homem se aproxima e pergunta o nome dele.",
           "O que ele diz?", 0, 2,
-          {"Dar um nome falso e sair", "Dizer que a polícia já está a caminho", ""},
+          {"Eu digo para ele dar um nome falso e sair", "Eu digo para ele dizer que a polícia já está a caminho", ""},
           {0, 1, 0}, 0 },
         { "A segurança da estação chega. O homem deixa o local.",
           "Como identificar o homem?", 12, 2,
-          {"Pedir que a câmera mostre a placa do carro", "Deixar para depois", ""},
+          {"Eu peço que a câmera mostre a placa do carro", "Eu deixo para depois", ""},
           {1, 0, 0}, 0 },
         { "O rapaz pede para ir até o carro, para pegar o celular.",
           "Você deixa?", 14, 2,
-          {"Sim, rápido", "Não, peça para a segurança buscar", ""},
+          {"Eu digo que sim, rápido", "Eu digo que não, peça para a segurança buscar", ""},
           {0, 1, 0}, 1 },
         { "A placa do carro é anotada: começa com J.",
           "Qual a próxima ação?", 10, 2,
-          {"Mandar a patrulha pela Rua Lima", "Mandar a patrulha pela Praça Sul", ""},
+          {"Eu mando a patrulha pela Rua Lima", "Eu mando a patrulha pela Praça Sul", ""},
           {1, 0, 0}, 0 },
         { "Reviravolta: o homem era um motorista de aplicativo, enganado por outro passageiro.",
           "Como agir?", 0, 2,
-          {"Acusar o motorista na frente do rapaz", "Checar o aplicativo antes de acusar", ""},
+          {"Eu acuso o motorista na frente do rapaz", "Eu checo o aplicativo antes de acusar", ""},
           {0, 1, 0}, 0 },
         { "O rapaz vai embora de táxi, com o número da central anotado.",
           "Você encerra com qual orientação?", 0, 2,
-          {"Dizer para ligar sempre que sentir medo", "Dizer para voltar sozinho a pé", ""},
+          {"Eu digo para ligar sempre que sentir medo", "Eu digo para voltar sozinho a pé", ""},
           {1, 0, 0}, 0 } } },
     { "Praça Sul", 290, 8, {
-        { "Criança: 'Estou sozinha na praça. O homem da bicicleta foi embora pela Rua Amora.'",
+        { "Criança: 'Oi, a central está aí? Estou na praça.'\nVocê: 'Estou aqui. Você está sozinha? Onde está o adulto?'\nCriança: 'Estou sozinha na praça. O homem da bicicleta foi embora pela Rua Amora.'",
           "Qual é a primeira orientação?", 14, 3,
-          {"Peça para seguir o homem pela Rua Amora", "Peça para ficar parada onde está", "Peça que vá até a Rua das Flores e fique perto de um adulto"},
+          {"Eu peço para seguir o homem pela Rua Amora", "Eu peço para ficar parada onde está", "Eu peço que vá até a Rua das Flores e fique perto de um adulto"},
           {0, 0, 1}, 1 },
         { "Ela foi para a Rua das Flores. A rota mais livre passa pela Rua Amora.",
           "Qual rota a patrulha usa?", 12, 2,
-          {"Pela Rua Amora, para cercar o homem", "Pela Praça Sul até a Rua das Flores, sem passar pela Rua Amora", ""},
+          {"Eu mando seguir pela Rua Amora, para cercar o homem", "Eu mando seguir pela Praça Sul até a Rua das Flores, sem passar pela Rua Amora", ""},
           {0, 1, 0}, 0 },
         { "Ela diz que um senhor de camisa azul está sentado no banco.",
           "Você orienta?", 0, 2,
-          {"Diga para ela ficar onde há pessoas", "Diga para ir até o senhor", ""},
+          {"Eu digo para ela ficar onde há pessoas", "Eu digo para ela ir até o senhor", ""},
           {1, 0, 0}, 0 },
         { "O senhor diz que é avô e perdeu o neto de vista.",
           "Como confirmar?", 12, 2,
-          {"Pedir que a criança confie nele", "Pedir que ele diga o nome da criança", ""},
+          {"Eu peço que a criança confie nele", "Eu peço que ele diga o nome da criança", ""},
           {0, 1, 0}, 0 },
         { "A criança diz que o neto tem camisa vermelha.",
           "Você pede para ela esperar?", 14, 2,
-          {"Sim, na frente da farmácia", "Não, deve ir logo com ele", ""},
+          {"Eu peço que ela espere na frente da farmácia", "Eu digo que ela deve ir logo com ele", ""},
           {1, 0, 0}, 1 },
         { "A patrulha chega à Rua das Flores.",
           "Qual é a ordem?", 10, 2,
-          {"Levar só a criança", "Verificar os dois antes de sair", ""},
+          {"Eu mando levar só a criança", "Eu mando verificar os dois antes de sair", ""},
           {0, 1, 0}, 0 },
         { "Reviravolta: o senhor não é o avô. A camisa azul era de outra pessoa, que roubou uma bicicleta.",
           "Como reagir?", 0, 2,
-          {"Pedir para a criança sair dali e ficar com um adulto", "Deixar a criança com o senhor", ""},
+          {"Eu peço que a criança saia dali e fique com um adulto", "Eu deixo a criança com o senhor", ""},
           {1, 0, 0}, 0 },
         { "A criança está segura com a patrulha. O ladrão foi detido.",
           "Você fecha a ligação com qual orientação?", 0, 2,
-          {"Deixar a criança sozinha na praça", "Pedir que a família leve a criança para casa", ""},
+          {"Eu digo para deixar a criança sozinha na praça", "Eu peço que a família leve a criança para casa", ""},
           {0, 1, 0}, 0 } } },
     { "Rua Amora", 340, 8, {
-        { "Voz: 'Você ainda atende do mesmo jeito. Demorando para decidir.'",
+        { "Voz: 'Oi... você está aí?'\nVocê: 'Estou. Quem está falando?'\nVoz: 'Você ainda atende do mesmo jeito. Demorando para decidir.'",
           "O que você responde?", 12, 2,
-          {"Desligar", "Perguntar quem está falando e manter a linha", ""},
+          {"Eu desligo", "Eu pergunto quem está falando e mantenho a linha", ""},
           {0, 1, 0}, 1 },
         { "A voz diz que há uma mulher trancada numa casa na Rua Amora.",
           "Qual é a primeira ordem?", 12, 2,
-          {"Mandar a patrulha para a Rua Amora agora", "Pedir para a voz dar o endereço exato", ""},
+          {"Eu mando a patrulha para a Rua Amora agora", "Eu peço para a voz dar o endereço exato", ""},
           {1, 0, 0}, 0 },
         { "A voz dá um número, mas não diz a rua.",
           "Você pergunta?", 0, 2,
-          {"Aceitar e seguir o número", "Perguntar a rua e a cor da casa", ""},
+          {"Eu aceito e sigo o número", "Eu pergunto a rua e a cor da casa", ""},
           {0, 1, 0}, 0 },
         { "O mapa mostra duas ruas amoras: uma junto à praça, outra perto do hospital.",
           "Qual você manda?", 12, 2,
-          {"Mandar para as duas ao mesmo tempo", "Mandar só para a da praça", ""},
+          {"Eu mando para as duas ao mesmo tempo", "Eu mando só para a da praça", ""},
           {1, 0, 0}, 0 },
         { "A patrulha ouve um grito na casa da praça.",
           "Como entram?", 14, 2,
-          {"Pela frente, batendo forte", "Pela porta dos fundos, em silêncio", ""},
+          {"Eu mando entrar pela frente, batendo forte", "Eu mando entrar pela porta dos fundos, em silêncio", ""},
           {0, 1, 0}, 1 },
         { "Dentro há uma mulher amarrada, e um recado escrito: 'Você demorou'.",
           "O que você orienta?", 10, 2,
-          {"Pedir para a equipe soltar a mulher e chamar ambulância", "Pedir que levem o recado", ""},
+          {"Eu peço para a equipe soltar a mulher e chamar ambulância", "Eu peço que levem o recado", ""},
           {1, 0, 0}, 0 },
         { "Reviravolta: a voz pertence a Vitor Lacerda, ex-atendente demitido. Ele deixou o recado de propósito.",
           "Como encerrar a ligação?", 0, 2,
-          {"Desligar sem dizer nada", "Manter a linha e pedir que ele diga onde está", ""},
+          {"Eu desligo sem dizer nada", "Eu mantenho a linha e peço que ele diga onde está", ""},
           {0, 1, 0}, 0 },
         { "Ele pede para você dizer seu nome. Silêncio, e depois a linha cai.",
           "Você registra a ocorrência?", 0, 2,
-          {"Sim, registrar tudo e avisar a polícia", "Não, esquecer o caso", ""},
+          {"Eu registro tudo e aviso a polícia", "Eu deixo o caso para lá", ""},
           {1, 0, 0}, 0 } } },
     { "Escola", 0, 8, {
-        { "Professora Helena: 'Estou no ginásio com vinte alunos. Ouvi passos no corredor do segundo andar e uma porta bateu sozinha.'",
+        { "Professora Helena: 'Oi, a central está aí? Estou no ginásio da escola.'\nVocê: 'Estou aqui, professora. A senhora está segura?'\nProfessora Helena: 'Estou com vinte alunos. Ouvi passos no corredor do segundo andar e uma porta bateu sozinha.'",
           "O que você manda ela fazer?", 14, 3,
-          {"Trancar a porta do ginásio e manter as crianças sentadas no chão", "Ir até o corredor para ver quem é", "Acender todas as luzes do segundo andar"},
+          {"Eu mando trancar a porta do ginásio e manter as crianças sentadas no chão", "Eu mando ir até o corredor para ver quem é", "Eu mando acender todas as luzes do segundo andar"},
           {1, 0, 0}, 1 },
         { "Ela trancou a porta. Alguém bate do lado de fora e chama um aluno pelo nome: 'Caio, abre pro seu pai'.",
           "Você pede o quê?", 12, 2,
-          {"Que ela não abra e confirme pelo nome completo da mãe do Caio", "Que abra, porque pode ser mesmo o pai", ""},
+          {"Eu peço que ela não abra e confirme o nome completo da mãe do Caio", "Eu peço que ela abra, porque pode ser mesmo o pai", ""},
           {1, 0, 0}, 1 },
         { "Helena diz que a voz sabe o horário da aula de educação física. Só quem trabalha na escola sabe.",
           "Você desconfia de quem?", 0, 2,
-          {"De alguém da própria escola, que tem as chaves", "De um pai nervoso que veio buscar o filho", ""},
+          {"Eu desconfio de alguém da própria escola, que tem as chaves", "Eu desconfio de um pai nervoso que veio buscar o filho", ""},
           {1, 0, 0}, 0 },
         { "A mãe de Caio está no trabalho, do outro lado da cidade. Ela não tem como ter vindo.",
           "Qual é a ordem agora?", 10, 2,
-          {"Chamar a viatura para a entrada principal e pedir que ninguém saia", "Esperar a voz ir embora sozinha", ""},
+          {"Eu mando chamar a viatura para a entrada principal e peço que ninguém saia", "Eu espero a voz ir embora sozinha", ""},
           {1, 0, 0}, 0 },
         { "Helena fala com a equipe pela linha: a porta da sala de informática estava fechada, agora está aberta, e a cadeira ainda gira.",
           "Como a equipe entra no segundo andar?", 12, 2,
-          {"Em grupo, pela escada principal, com a professora na linha", "Sozinho, pela escada de serviço, para não chamar atenção", ""},
+          {"Eu mando a equipe subir em grupo, pela escada principal, com a professora na linha", "Eu mando um agente sozinho pela escada de serviço, para não chamar atenção", ""},
           {1, 0, 0}, 1 },
         { "A equipe não encontra ninguém. Na cadeira há um celular com a foto de Caio e a frase 'Ele não voltou sozinho'.",
           "Você orienta a equipe a fazer o quê com o celular?", 0, 2,
-          {"Guardar como prova e checar quem tem acesso ao ginásio", "Ligar para o número salvo e atender no lugar do dono", ""},
+          {"Eu mando guardar como prova e checar quem tem acesso ao ginásio", "Eu mando ligar para o número salvo e atender no lugar do dono", ""},
           {1, 0, 0}, 0 },
         { "A equipe descobre que a porta do ginásio tinha uma cópia da chave com o zelador, que sumiu há uma semana.",
           "Como você encerra a ocorrência?", 0, 2,
-          {"Pedir que Helena leve as crianças até a viatura e fique com elas", "Pedir que ela volte à sala para pegar a mochila", ""},
+          {"Eu peço que Helena leve as crianças até a viatura e fique com elas", "Eu peço que ela volte à sala para pegar a mochila", ""},
           {1, 0, 0}, 0 },
         { "Caio chega com a mãe, que estava presa no trânsito. Ele diz que um homem o chamou pelo nome na saída.",
           "Qual é a última orientação?", 0, 2,
-          {"Levar Caio para casa com a mãe e acompanhar a família", "Deixar Caio na escola até a manhã seguinte", ""},
+          {"Eu digo para levar Caio para casa com a mãe e acompanhar a família", "Eu digo para deixar Caio na escola até a manhã seguinte", ""},
           {1, 0, 0}, 0 } } },
     { "Posto de Gasolina", 0, 8, {
-        { "Frentista Rosa: 'Um carro bateu na bomba número três. O motorista está preso nas ferragens e o cheiro de gasolina está forte.'",
+        { "Frentista Rosa: 'Oi, a central está aí? Estou no posto de gasolina.'\nVocê: 'Estou aqui, Rosa. Me diga o que aconteceu.'\nFrentista Rosa: 'Um carro bateu na bomba número três. O motorista está preso nas ferragens e o cheiro de gasolina está forte.'",
           "Qual é a primeira ordem?", 14, 3,
-          {"Desligar todas as bombas e afastar as pessoas cinquenta metros", "Tirar o motorista de dentro na hora, sem desligar nada", "Pedir que alguém abra a loja e acenda as luzes"},
+          {"Eu mando desligar todas as bombas e afastar as pessoas cinquenta metros", "Eu mando tirar o motorista de dentro na hora, sem desligar nada", "Eu peço que alguém abra a loja e acenda as luzes"},
           {1, 0, 0}, 1 },
         { "Ela desligou as bombas. Um homem de jaqueta cinza saiu correndo do carro, sem ajudar o motorista.",
           "Você manda a patrulha atrás dele?", 12, 2,
-          {"Sim, e pede a placa do carro para a central", "Não, ele pode voltar para ajudar", ""},
+          {"Eu mando a patrulha atrás dele e peço a placa do carro para a central", "Eu digo que não, ele pode voltar para ajudar", ""},
           {1, 0, 0}, 0 },
         { "Rosa diz que o motorista está consciente e pede ajuda para respirar. As ferragens prendem a perna dele.",
           "Como os bombeiros devem agir?", 12, 2,
-          {"Cortar as ferragens com cuidado, sem faísca, e manter o motorista acordado", "Puxar a perna dele até soltar", ""},
+          {"Eu mando cortar as ferragens com cuidado, sem faísca, e manter o motorista acordado", "Eu mando puxar a perna dele até soltar", ""},
           {1, 0, 0}, 1 },
         { "O motorista diz que o carro foi alugado ontem e que alguém o seguia desde a Ponte Velha.",
           "O que você pede à central?", 0, 2,
-          {"Verificar quem circulou pela Ponte Velha nas últimas horas", "Anotar o relato e esperar o motorista se recuperar", ""},
+          {"Eu peço que verifiquem quem circulou pela Ponte Velha nas últimas horas", "Eu peço que anotem o relato e esperem o motorista se recuperar", ""},
           {1, 0, 0}, 0 },
         { "Na loja há um vidro quebrado no fundo, e o caixa diz que alguém pegou o telefone fixo.",
           "Você orienta Rosa a fazer o quê?", 10, 2,
-          {"Sair da loja pela frente e esperar a patrulha", "Ficar na loja para proteger o caixa", ""},
+          {"Eu digo para sair da loja pela frente e esperar a patrulha", "Eu digo para ficar na loja para proteger o caixa", ""},
           {1, 0, 0}, 1 },
         { "A patrulha encontra o homem da jaqueta cinza escondido atrás do depósito de óleo.",
           "Como a patrulha age?", 0, 2,
-          {"Prender o homem e revistar o carro com a equipe presente", "Deixar o homem ir embora, já que ele não feriu ninguém", ""},
+          {"Eu mando prender o homem e revistar o carro com a equipe presente", "Eu deixo o homem ir embora, já que ele não feriu ninguém", ""},
           {1, 0, 0}, 0 },
         { "Ele tinha um rádio igual ao da central e a frequência de um atendimento de ontem na Estação.",
           "Qual é a orientação sobre o rádio?", 0, 2,
-          {"Recolher o rádio como prova e avisar a central", "Devolver o rádio ao homem", ""},
+          {"Eu peço que recolham o rádio como prova e avisem a central", "Eu devolvo o rádio ao homem", ""},
           {1, 0, 0}, 0 },
         { "O motorista é levado à ambulância. Rosa pergunta se ainda pode abrir a loja amanhã cedo.",
           "Você responde a ela com o quê?", 0, 2,
-          {"Sim, depois que a polícia liberar o local e o combustível for verificado", "Sim, pode abrir agora mesmo", ""},
+          {"Eu digo que sim, depois que a polícia liberar o local e o combustível for verificado", "Eu digo que sim, pode abrir agora mesmo", ""},
           {1, 0, 0}, 0 } } },
     { "Igreja", 0, 8, {
-        { "Padre Luiz: 'A porta lateral foi arrombada. Tem uma senhora sentada no banco da frente, e ela não responde.'",
+        { "Padre Luiz: 'Oi, a central está aí? Estou na igreja.'\nVocê: 'Estou aqui, padre. O senhor está seguro?'\nPadre Luiz: 'A porta lateral foi arrombada. Tem uma senhora sentada no banco da frente, e ela não responde.'",
           "O que você orienta?", 14, 3,
-          {"Não entrar sozinho. Pedir que saia pela porta da frente e espere", "Entrar para tirá-la dali", "Tocar o sino para acordar a senhora"},
+          {"Eu digo para não entrar sozinho e sair pela porta da frente para esperar", "Eu digo para entrar e tirá-la dali", "Eu digo para tocar o sino para acordar a senhora"},
           {1, 0, 0}, 1 },
         { "Ele saiu pela frente. Diz que a senhora é de família, e que uma voz pediu o sino ser tocado às três da manhã.",
           "Você pergunta o quê?", 12, 2,
-          {"Quem pediu o sino e de onde vinha a voz", "Se a senhora tem remédio para tomar", ""},
+          {"Eu pergunto quem pediu o sino e de onde vinha a voz", "Eu pergunto se a senhora tem remédio para tomar", ""},
           {1, 0, 0}, 0 },
         { "Luiz diz que a voz veio do campanário, onde só ele tem a chave.",
           "Quem mais pode ter a chave?", 0, 2,
-          {"Quem trabalhou na reforma do telhado, no ano passado", "Só o padre anterior, que faleceu", ""},
+          {"Eu penso em quem trabalhou na reforma do telhado, no ano passado", "Eu penso só no padre anterior, que faleceu", ""},
           {1, 0, 0}, 0 },
         { "A equipe deve subir?", "Você decide.", 12, 2,
-          {"Sim, com cuidado e em dupla, pela escada do campanário", "Não, esperar lá embaixo, porque pode ser armadilha", ""},
+          {"Eu mando subir com cuidado e em dupla, pela escada do campanário", "Eu mando esperar lá embaixo, porque pode ser armadilha", ""},
           {1, 0, 0}, 1 },
         { "Lá em cima há um bilhete preso na corda: 'Vinte e sete minutos. Você ainda demora.'",
           "Qual é o próximo passo?", 10, 2,
-          {"Verificar a senhora, que está viva e sedada, e chamar a ambulância", "Descer o bilhete e não tocar em mais nada", ""},
+          {"Eu mando verificar a senhora, que está viva e sedada, e chamar a ambulância", "Eu peço para descer o bilhete e não tocar em mais nada", ""},
           {1, 0, 0}, 1 },
         { "A senhora acorda e diz o nome do filho, que está preso há três anos por um caso antigo.",
           "Você pede o quê à equipe?", 0, 2,
-          {"Levar a senhora ao hospital e pedir que a família seja avisada", "Deixá-la na igreja até a missa de amanhã", ""},
+          {"Eu peço que levem a senhora ao hospital e avisem a família", "Eu peço que a deixem na igreja até a missa de amanhã", ""},
           {1, 0, 0}, 0 },
         { "Reviravolta: o filho é Vitor Lacerda, o Remetente. Ele escolheu a igreja porque ela tem uma só saída.",
           "Como encerrar a ligação?", 0, 2,
-          {"Dizer ao padre para manter as portas trancadas e ficar com a senhora", "Mandar o padre sair para uma casa vizinha", ""},
+          {"Eu digo ao padre para manter as portas trancadas e ficar com a senhora", "Eu mando o padre sair para uma casa vizinha", ""},
           {1, 0, 0}, 0 },
         { "Luiz diz que a voz pediu que ele esperasse você atender. Ele pergunta se a ligação pode ficar aberta.",
           "Você responde o quê?", 0, 2,
-          {"Sim, fique na linha até a viatura chegar", "Não, desligue e faça a oração", ""},
+          {"Eu digo que sim, fique na linha até a viatura chegar", "Eu digo que não, desligue e faça a oração", ""},
           {1, 0, 0}, 0 } } },
 };
 
@@ -496,17 +496,17 @@ static const char *THOUGHTS[N_THOUGHTS] = {
    Posicoes medidas sobre a cabine clara (assets/cabine.ppm), que e a cena padrao.
    Ordem = ordem das setas. Interruptor e Como sao pontos de clique sem sprite. */
 static const int ITEM_X[OB_COUNT] = {227, 391, 436, 290, 515, 170, 690,
-                                     40, 330, 650, 420,  380, 80, 700, 560,
-                                     300, 60, 560, 800};
+                                   180, 866, 60, 10, 180, 705, 550,
+                                   484, 225, 528, 266, 654};
 static const int ITEM_Y[OB_COUNT] = {247, 411, 156, 203, 257, 418, 458,
-                                     120, 230,  260,  90,  110, 260, 170,  80,
-                                     80, 300, 250, 110};
-static const int ITEM_W[OB_COUNT] = {202, 167, 136,  40,  36,  84,  76,
-                                     260,  70, 200, 110,  200, 220, 200, 120,
-                                     240, 80, 240, 120};
-static const int ITEM_H[OB_COUNT] = {161,  64, 100,  38,  42,  56,  54,
-                                     300,  90, 220, 110,  330, 120, 300,  90,
-                                     160, 200, 200, 200};
+                                   10, 466, 0, 470, 140, 230, 170,
+                                   246, 128, 168, 312, 152};
+static const int ITEM_W[OB_COUNT] = {202, 167, 136, 40, 36, 84, 76,
+                                   600, 50, 55, 35, 250, 145, 335,
+                                   42, 256, 62, 138, 124};
+static const int ITEM_H[OB_COUNT] = {161, 64, 100, 38, 42, 56, 54,
+                                   480, 40, 500, 35, 365, 55, 335,
+                                   62, 172, 146, 195, 165};
 /* Em que vista cada item aparece (VIEW_FRENTE, VIEW_ESQ, VIEW_DIR). */
 static const int ITEM_VIEW[OB_COUNT] = {0, 0, 0, 0, 0, 0, 0,
                                         1, 1, 1, 1,  2, 2, 2, 2,  3, 3, 3, 3};
@@ -514,8 +514,8 @@ static const int ITEM_VIEW[OB_COUNT] = {0, 0, 0, 0, 0, 0, 0,
 static const char *ITEM_READ[12] = {
     "A persiana está fechada. Pelas frestas, dá para ver a rua vazia e um poste apagado.",
     "Garrafa térmica com café frio. Ninguém bebeu desde a meia-noite.",
-    "Pastas de ocorrências antigas. A etiqueta de uma delas diz apenas: Demora.",
-    "Calendário de 2018. Um dia está marcado com um X vermelho.",
+    "Um cano de água corre pela parede, com a válvula apertada demais. Quando alguém passa no corredor, ele treme.",
+    "Outra garrafa, vazia, junto ao rodapé. A tampa está rosqueada de forma torta.",
     "A porta de madeira está encostada. Uma fresta deixa passar o corredor escuro.",
     "Um segundo transmissor, desligado. Não há ninguém do outro lado.",
     "Armário de metal trancado. Um LED vermelho pisca de vez em quando.",
@@ -570,54 +570,9 @@ const char *game_texto_revelavel(void)
 }
 
 /* Salas ao redor: todas as outras, da mais perto para a mais longe (LB/RB na cabine). */
-static int nb_list[NODE_COUNT];
-static int nb_count;
-
-static void nb_build(void)
-{
-    nb_count = 0;
-    for (int i = 0; i < NODE_COUNT; i++) if (i != G.pos) nb_list[nb_count++] = i;
-    for (int a = 1; a < nb_count; a++) {                 /* ordena por custo, depois por indice */
-        int v = nb_list[a], b = a - 1;
-        while (b >= 0 && game_travel_cost(G.pos, nb_list[b]) > game_travel_cost(G.pos, v)) {
-            nb_list[b + 1] = nb_list[b];
-            b--;
-        }
-        nb_list[b + 1] = v;
-    }
-    if (G.nb_sel >= nb_count) G.nb_sel = 0;
-}
-
-static void nb_turn(int dir)
-{
-    nb_build();
-    if (nb_count == 0) return;
-    G.nb_sel = (G.nb_sel + dir + nb_count) % nb_count;
-    int i = nb_list[G.nb_sel];
-    char m[160];
-    snprintf(m, sizeof m, "Ao lado: %s (%d min). Aperte E para ir.", NODE_NAME[i], game_travel_cost(G.pos, i));
-    say(m, 3);
-    G.nb_t = 6.0f;                                       /* E viaja nos proximos 6 s */
-}
-
-int game_vizinho_atual(void)
-{
-    nb_build();
-    return nb_list[G.nb_sel];
-}
-
-static void nb_go(void)
-{
-    nb_build();
-    if (nb_count == 0) return;
-    int i = nb_list[G.nb_sel];
-    G.nb_t = 0.0f;
-    game_travel(i);
-}
-
 void game_turn(int dir)
 {
-    if (G.scene != SC_RADIO) return;   /* na cabine, LB/RB mostram as salas ao lado */
+    if (G.scene != SC_CABIN && G.scene != SC_RADIO) return;   /* LB/RB viram a cabeca na cabine e no radio */
     /* anel de vistas em ordem de giro para a direita (RB): frente, direita, tras, esquerda */
     static const int ANEL[4] = {VIEW_FRENTE, VIEW_DIR, VIEW_TRAS, VIEW_ESQ};
     int pos = 0;
@@ -747,11 +702,33 @@ static void start_stage(int ci)
     G.dlg_case = ci;
     G.dlg_phase = 0;
     G.typed = 0;
+    G.fala_i = 0;
     G.sel = 0;
     G.timer = s->secs;
     G.timer_on = s->secs > 0;   /* escolhas rapidas tem tempo; as outras nao */
     G.timer_sec = -1;
     G.result[0] = 0;
+}
+
+/* Linha i do texto da etapa (uma fala por linha). */
+const char *game_fala_linha(const Stage *s, int i, int *len)
+{
+    const char *p = s->text;
+    for (int k = 0; k < i; k++) {
+        const char *nl = strchr(p, '\n');
+        if (!nl) break;
+        p = nl + 1;
+    }
+    const char *nl = strchr(p, '\n');
+    *len = nl ? (int)(nl - p) : (int)strlen(p);
+    return p;
+}
+
+int game_fala_total(const Stage *s)
+{
+    int n = 1;
+    for (const char *p = s->text; *p; p++) if (*p == '\n') n++;
+    return n;
 }
 
 static void open_radio(void)
@@ -820,7 +797,7 @@ static void timeout_answer(void)
 
 static void radio_key(Key k)
 {
-    /* D-pad esquerda/direita: escolhe um item da mesa (nunca o radio, durante a ligacao) */
+    /* esquerda/direita escolhem um item da mesa durante a ligacao (nunca o radio); nao giram a cabeca */
     if (k == K_LEFT) { select_step(-1); return; }
     if (k == K_RIGHT) { select_step(1); return; }
     if (k == K_M) { open_map(); return; }
@@ -831,7 +808,13 @@ static void radio_key(Key k)
     }
     const Stage *s = &G.cases[G.dlg_case].def->st[G.cases[G.dlg_case].si];
     if (G.dlg_phase == 0) {
-        if (k == K_E || k == K_ENTER || k == K_ESC) G.typed = 99999.0f;
+        if (k == K_E || k == K_ENTER || k == K_ESC) {
+            int len;
+            game_fala_linha(s, G.fala_i, &len);
+            if (G.typed < len) { G.typed = (float)len; return; }     /* 1o aperto: completa a linha */
+            if (G.fala_i + 1 < game_fala_total(s)) { G.fala_i++; G.typed = 0; }   /* proxima fala */
+            else { G.dlg_phase = 1; G.typed = 9999.0f; }              /* ultima fala: abre as opcoes */
+        }
         return;
     }
     if (G.dlg_phase == 1) {
@@ -1011,7 +994,6 @@ bool game_wants_quit(void)
 
 void game_frame(float dt)
 {
-    if (G.nb_t > 0.0f) G.nb_t -= dt;
     G.t += dt;
     G.msg_t -= dt;
     G.flash = fmaxf(0.0f, G.flash - dt * 1.5f);
@@ -1053,18 +1035,23 @@ void game_frame(float dt)
             break;
         }
     }
-    /* telefone tocando enquanto a ligacao espera na linha */
-    if (game_pending_case() >= 0 && G.scene == SC_CABIN) {
+    /* telefone toca so enquanto uma ligacao espera ser atendida (CS_RINGING), nao durante a conversa */
+    int chamando = 0;
+    for (int i = 0; i < MAX_CASES; i++) if (G.cases[i].state == CS_RINGING) chamando = 1;
+    if (!chamando) G.ring_t = 0.0f;
+    if (chamando && G.scene == SC_CABIN) {
         G.ring_t -= dt;
         if (G.ring_t <= 0.0f) { game_sfx(SFX_TOQUE); G.ring_t = 3.5f; }
     }
     if (G.scene == SC_RADIO && G.dlg_case >= 0) {
         const Stage *s = &G.cases[G.dlg_case].def->st[G.cases[G.dlg_case].si];
         if (G.dlg_phase == 0) {
+            int len;
+            game_fala_linha(s, G.fala_i, &len);
             float antes = G.typed;
             G.typed += dt * 70.0f;
+            if (G.typed > (float)len) G.typed = (float)len;   /* para no fim da linha, espera E */
             if ((int)(G.typed / 3.0f) > (int)(antes / 3.0f)) game_sfx(SFX_CLIQUE);   /* clique a cada 3 letras */
-            if (G.typed >= (float)strlen(s->text)) { G.dlg_phase = 1; G.typed = (float)strlen(s->text); }
         } else if (G.dlg_phase == 1) {
             if (G.timer_on) {
                 G.timer -= dt;
@@ -1109,15 +1096,16 @@ void game_key(Key k, bool down)
     G.held[k] = down;
     if (!down) return;
     if (G.over) { if (k == K_ENTER || k == K_E) { game_init(); G.scene = SC_CABIN; } return; }
-    if (G.scene == SC_CABIN && (k == K_Q || k == K_R)) { nb_turn(k == K_Q ? -1 : 1); return; }
     if (k == K_Q) { game_turn(-1); return; }
     if (k == K_R) { game_turn(1); return; }
     switch (G.scene) {
     case SC_MENU:  menu_key(k); break;
     case SC_CABIN:
-        if ((k == K_E || k == K_ENTER) && G.nb_t > 0.0f) { nb_go(); break; }
-        if (k == K_LEFT || k == K_UP) select_step(-1);
-        else if (k == K_RIGHT || k == K_DOWN) select_step(1);
+        /* esquerda/direita so GIRAM a cabeca (nao ha cidade para andar); cima/baixo escolhem o item */
+        if (k == K_LEFT) game_turn(-1);
+        else if (k == K_RIGHT) game_turn(1);
+        else if (k == K_UP) select_step(-1);
+        else if (k == K_DOWN) select_step(1);
         else if (k == K_M) open_map();
         else if (k == K_E || k == K_ENTER) interact();
         break;
@@ -1161,6 +1149,12 @@ void game_debug_setup(const char *preset)
 {
     if (strcmp(preset, "menu") == 0) { G.scene = SC_MENU; return; }
     G.scene = SC_CABIN;
+    if (strncmp(preset, "vista_", 6) == 0) {         /* vista_esq, vista_dir_escuro, vista_tras... */
+        const char *v = preset + 6;
+        G.view = strncmp(v, "esq", 3) == 0 ? VIEW_ESQ : strncmp(v, "dir", 3) == 0 ? VIEW_DIR : VIEW_TRAS;
+        G.luz_apagada = strstr(v, "_escuro") != NULL;
+        return;
+    }
     if (strcmp(preset, "radio") == 0) {
         G.min = 22 * 60 + 11;
         G.cases[0].state = CS_RINGING;
@@ -1168,6 +1162,14 @@ void game_debug_setup(const char *preset)
         G.dlg_phase = 1;
         G.typed = 9999;
         G.timer = G.cases[0].def->st[0].secs;
+        G.fala_i = game_fala_total(&G.cases[0].def->st[0]) - 1;   /* ultima fala: opcoes ja abertas */
+    } else if (strcmp(preset, "radio_fala1") == 0) {          /* primeira fala da conversa, esperando E */
+        G.min = 22 * 60 + 11;
+        G.cases[0].state = CS_RINGING;
+        open_radio();
+        G.dlg_phase = 0;
+        G.fala_i = 0;
+        G.typed = 9999;
     } else if (strcmp(preset, "map") == 0) {
         G.scene = SC_MAP;
     } else if (strcmp(preset, "letter") == 0) {

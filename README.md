@@ -17,7 +17,8 @@ Dependências: gcc, make, libx11-dev.
 
 | Tecla | Ação |
 |---|---|
-| setas (ou passar o mouse) | escolher o item (borda branca) |
+| cima / baixo | escolher o item (borda branca) |
+| esquerda / direita | girar a cabeça para os lados (não há cidade para andar) |
 | E (ou botão A, no ícone da tela) | usar o item selecionado |
 | M | abrir o mapa da cidade |
 | setas, 1 2 3 4 | escolher opção no rádio |
@@ -57,7 +58,8 @@ Rode o jogo a partir da raiz do projeto (ele lê `assets/`).
 - 6 casos (meta do projeto: 40+). Sem trama investigativa e sem finais.
 - 10 locais no mapa (meta: 25 a 36).
 - Sem som.
-- Só existe uma vista (a cabine de frente). Olhar para cima, para trás, para baixo e a mesa de perto ainda não foram feitos: precisam das outras imagens.
+- Vistas esquerda, direita e trás existem como PROVISÓRIAS (tools/make_views_placeholder.py gera blocos de cor). Trocar pela arte final em assets/views/ com os mesmos nomes.
+- Vista de cima e de baixo e a mesa de perto ainda não foram feitas.
 - A carta não cai sob a porta (a porta não aparece nesta imagem); ela aparece sobre a mesa.
 - Não há versão Xbox 360 nesta build (o toolchain é outro).
 - A janela X11 não foi aberta em teste automatizado; os testes e as capturas usam o motor sem janela.
