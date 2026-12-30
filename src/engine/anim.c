@@ -12,7 +12,7 @@ static const char *NOMES[AN_COUNT] = {
 };
 static uint32_t *quadros[AN_COUNT];
 
-#if defined(SP_XENON) || defined(SP_ANDROID)
+#ifdef SP_XENON
 const uint8_t *embedded_blob(const char *name, size_t *len);
 static bool le_raw_embedded(const char *name, uint32_t *dst) {
     size_t len = 0;
@@ -44,7 +44,7 @@ bool anim_load(const char *assets_dir) {
     for (int i = 0; i < AN_COUNT; i++) {
         char path[512];
         quadros[i] = malloc(sizeof(uint32_t) * AW * AH);
-#if defined(SP_XENON) || defined(SP_ANDROID)
+#ifdef SP_XENON
         char nome[64];
         snprintf(nome, sizeof nome, "anim_%s", NOMES[i]);
         if (!quadros[i] || !le_raw_embedded(nome, quadros[i])) return false;

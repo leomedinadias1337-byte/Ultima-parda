@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sinal Perdido</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;color:#ccc;font-family:system-ui,sans-serif}
+  #tela{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+  canvas{width:min(100vw,177.78vh);height:auto;aspect-ratio:16/9;image-rendering:auto;background:#000}
+  #barra{font-size:13px;opacity:.7;display:flex;gap:14px;align-items:center}
+  button{background:#222;color:#ccc;border:1px solid #444;padding:4px 10px;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="tela">
+  <canvas id="canvas" width="960" height="540" tabindex="0"></canvas>
+  <div id="barra">
+    <span>Setas/WASD: mover · Enter: confirmar · Esc: voltar · M: mapa · E: usar · Q/R: virar a sala</span>
+    <button id="apagar" type="button">Apagar progresso salvo</button>
+  </div>
+</div>
+<script>
+  var Module = {
+    canvas: document.getElementById('canvas'),
+    print: function (t) { console.log(t); },
+    printErr: function (t) { console.error(t); }
+  };
+  document.getElementById('apagar').addEventListener('click', function () {
+    if (confirm('Apagar o progresso salvo neste navegador?')) {
+      localStorage.removeItem('sinal_perdido_save');
+      alert('Progresso apagado.');
+    }
+  });
+  document.getElementById('canvas').focus();
+</script>
+{{{ SCRIPT }}}
+</body>
+</html>

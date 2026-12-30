@@ -118,6 +118,8 @@ extern Game G;
 
 /* logica (game.c) */
 void game_init(void);
+void game_set_save_fn(void (*f)(const char *));      /* plataforma grava o progresso */
+void game_set_load_fn(const char *(*f)(void));      /* plataforma devolve o progresso ou NULL */
 bool game_wants_quit(void);
 void game_frame(float dt);
 void game_key(Key k, bool down);

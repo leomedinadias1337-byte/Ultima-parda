@@ -1,0 +1,34 @@
+name: build-sinal-perdido-web
+on:
+  push:
+    branches: [sinal-perdido-web]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar WebAssembly (Emscripten)
+        run: docker run --rm -v "$PWD:/src" -w /src emscripten/emsdk:latest bash -lc 'make -f Makefile.emscripten'
+      - name: Empacotar site
+        run: |
+          cd build/web
+          ls -l
+          zip -qr ../../sinal_perdido_web.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SinalPerdido-Web
+          path: sinal_perdido_web.zip
+          if-no-files-found: error
+      - name: Guardar site no ramo binario-sinal-perdido-web
+        run: |
+          cd build/web
+          git init -q
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout -q --orphan binario-sinal-perdido-web
+          git add -A
+          git commit -q -m "site web"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" binario-sinal-perdido-web

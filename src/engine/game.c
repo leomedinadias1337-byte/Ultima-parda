@@ -6,6 +6,8 @@
 #include "engine/engine.h"
 #include "engine/audio.h"
 
+static void salvar_progresso(void);
+
 Game G;
 
 static void open_map(void);
@@ -754,6 +756,7 @@ static void after_result(void)
     if (c->si >= c->def->nstages) {
         c->state = CS_DONE;
         G.solved++;
+        salvar_progresso();
         G.scene = SC_CABIN;
         G.dlg_case = -1;
         game_sfx(SFX_VINHETA);
@@ -847,6 +850,7 @@ void game_travel(int to)
         if (c->si >= c->def->nstages) {
             c->state = CS_DONE;
             G.solved++;
+            salvar_progresso();
             say("Pessoa segura.", 3);
         } else {
             start_stage(i);
@@ -876,6 +880,34 @@ static void map_key(Key k)
     if (k == K_M || k == K_ESC) close_map();
 }
 
+/* Progresso salvo (navegador): "v1 <resolvidos> <minuto> <13 digitos: 1 = caso resolvido>". */
+static void (*save_fn)(const char *);
+static const char *(*load_fn)(void);
+void game_set_save_fn(void (*f)(const char *)) { save_fn = f; }
+void game_set_load_fn(const char *(*f)(void)) { load_fn = f; }
+
+static void salvar_progresso(void)
+{
+    if (!save_fn) return;
+    char buf[96];
+    int p = snprintf(buf, sizeof buf, "v1 %d %d ", G.solved, (int)G.min);
+    for (int i = 0; i < MAX_CASES && p < (int)sizeof buf - 1; i++)
+        buf[p++] = G.cases[i].state == CS_DONE ? '1' : '0';
+    buf[p] = 0;
+    save_fn(buf);
+}
+
+static void restaurar_progresso(const char *s)
+{
+    int solved = 0, min = 0;
+    char marcas[MAX_CASES + 1] = {0};
+    if (!s || sscanf(s, "v1 %d %d %13s", &solved, &min, marcas) != 3) return;
+    for (int i = 0; i < MAX_CASES && marcas[i]; i++)
+        if (marcas[i] == '1') G.cases[i].state = CS_DONE;
+    G.solved = solved;
+    G.min = (float)min;
+}
+
 /* Menu: 0 NOVO JOGO, 1 CONTINUAR (sem progresso salvo: desativado), 2 COMO JOGAR, 3 SAIR. */
 static void menu_key(Key k)
 {
@@ -891,6 +923,7 @@ static void menu_key(Key k)
             return;
         }
         game_init();
+        if (load_fn) restaurar_progresso(load_fn());   /* retoma o progresso salvo, se houver */
         G.scene = SC_CABIN;
         game_sfx(SFX_VINHETA);
     }

@@ -1,0 +1,20 @@
+# Build web (Emscripten / WebAssembly) do Sinal Perdido.
+# Uso: make -f Makefile.emscripten      (requer emcc no PATH; gera build/web/index.html + .js/.wasm/.data)
+BUILD := build/web
+SRC := src/platform/platform_web.c src/engine/assets.c src/engine/anim.c src/engine/font.c \
+       src/engine/font_data.c src/engine/game.c src/engine/renderer.c src/engine/scale.c src/engine/audio.c
+CFLAGS := -O2 -std=gnu11 -Wall -Wextra -Wno-unused-parameter -Isrc
+LDFLAGS := -sWASM=1 -sALLOW_MEMORY_GROWTH=1 -sNO_EXIT_RUNTIME=1 \
+           -sEXPORTED_RUNTIME_METHODS=UTF8ToString,stringToUTF8,stringToNewUTF8 \
+           -sMODULARIZE=0 -sENVIRONMENT=web --preload-file assets@/assets \
+           --shell-file web/index.html -lm
+
+.PHONY: all clean
+all: $(BUILD)/index.html
+
+$(BUILD)/index.html: $(SRC) web/index.html $(shell find assets -type f)
+	@mkdir -p $(BUILD)
+	emcc $(CFLAGS) $(SRC) -o $(BUILD)/index.html $(LDFLAGS)
+
+clean:
+	rm -rf build
