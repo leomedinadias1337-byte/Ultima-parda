@@ -12,7 +12,7 @@
 #define RH 300
 #define MAP_W 7
 #define MAP_H 6
-#define MAX_CASES 13
+#define MAX_CASES 11
 /* radio: dialogo na faixa de legenda (y 400..540); so as escolhas flutuam (coordenadas 960x540) */
 #define RADIO_BAND_Y 400
 #define RADIO_OPT_X 40
@@ -46,8 +46,10 @@ typedef struct {
     float secs;
     int nopts;
     const char *opt[MAX_OPTS];
-    int good[MAX_OPTS];
+    int good[MAX_OPTS];     /* 1 = boa, 0 = ruim, -1 = consultar Cris */
     int critical;           /* 1 = errar custa vida; 0 = errar so piora a situacao */
+    const char *reaction[MAX_OPTS]; /* reacao especifica para cada alternativa */
+    const char *consult;    /* resposta de Cris ao usar a alternativa de consulta */
 } Stage;
 
 typedef struct {
@@ -62,6 +64,7 @@ typedef struct {
     CaseState state;
     int si;
     int fails;
+    bool failure_counted;
 } CaseRt;
 
 typedef struct { float x, y, a; } Player;   /* reservado (nao usado na cena 2D) */
@@ -112,6 +115,14 @@ typedef struct {
     float ring_t;           /* tempo ate o proximo toque do telefone */
     int hum_on;             /* zumbido da sala ligado (cabine e radio) */
     int timer_sec;          /* ultimo segundo do cronometro que gerou tique */
+    bool consult_used;      /* Cris pode ser consultada uma vez por etapa */
+    bool consulting;        /* resultado atual e uma consulta, nao uma decisao */
+    int story_score;        /* qualidade acumulada das decisoes */
+    int failed_cases;       /* ocorrencias que nao terminaram bem */
+    bool interlude_active;  /* conversa entre Mara e Cris antes da proxima ligacao */
+    int interlude_case;
+    int interlude_line;
+    float interlude_timer;
 } Game;
 
 extern Game G;
@@ -140,6 +151,7 @@ void game_route(int to, char *buf, int n);
 int  game_pending_case(void);
 int  text_lines(const char *s, int maxw, int scale);
 void game_opt_label(const Stage *s, int i, char *buf, size_t n);
+int game_opt_count(const Stage *s);
 void game_opt_box(int i, int *y, int *h);
 const char *game_thought(void);
 

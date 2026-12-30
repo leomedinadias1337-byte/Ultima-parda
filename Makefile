@@ -38,11 +38,16 @@ test: $(BUILD_DIR)/test_game $(BUILD_DIR)/$(APP) $(BUILD_DIR)/test_audio
 	./$(BUILD_DIR)/$(APP) --self-test
 	./$(BUILD_DIR)/$(APP) --snapshot $(BUILD_DIR)/cabine.ppm cabin
 	./$(BUILD_DIR)/$(APP) --snapshot $(BUILD_DIR)/radio.ppm radio
+	./$(BUILD_DIR)/$(APP) --snapshot $(BUILD_DIR)/interludio.ppm interlude
 	./$(BUILD_DIR)/$(APP) --snapshot $(BUILD_DIR)/mapa.ppm map
 	./$(BUILD_DIR)/$(APP) --snapshot $(BUILD_DIR)/selecao_mapa.ppm select_map
 	./$(BUILD_DIR)/$(APP) --snapshot $(BUILD_DIR)/selecao_radio.ppm select_radio
 	./$(BUILD_DIR)/$(APP) --snapshot $(BUILD_DIR)/selecao_caderno.ppm select_notebook
 	./$(BUILD_DIR)/$(APP) --snapshot $(BUILD_DIR)/selecao_mapa_obj.ppm select_map
+	./$(BUILD_DIR)/$(APP) --snapshot $(BUILD_DIR)/vista_tras_sel_quadro.ppm vista_tras_sel
+	./$(BUILD_DIR)/$(APP) --snapshot $(BUILD_DIR)/vista_tras_sel_extintor.ppm vista_tras_sel_extintor
+	./$(BUILD_DIR)/$(APP) --snapshot $(BUILD_DIR)/vista_tras_sel_cadeira.ppm vista_tras_sel_cadeira
+	./$(BUILD_DIR)/$(APP) --snapshot $(BUILD_DIR)/vista_tras_sel_eletrico.ppm vista_tras_sel_eletrico
 
 snapshot: $(BUILD_DIR)/$(APP)
 	./$(BUILD_DIR)/$(APP) --snapshot $(BUILD_DIR)/cabine.ppm cabin

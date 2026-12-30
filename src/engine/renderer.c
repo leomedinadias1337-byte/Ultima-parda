@@ -272,18 +272,19 @@ static void draw_items(uint32_t *fb)
 /* Nome de cada item, mostrado ao lado do A quando o item esta escolhido. */
 static const char *ROTULO[OB_COUNT] = {
     "Rádio", "Anotações", "Mapa", "Interruptor", "Como", "Carta", "Carta",
-    "Persiana", "Garrafa", "Cano", "Garrafa 2", "Porta", "Rádio 2", "Armário", "Mapa 2"
+    "Persiana", "Garrafa", "Cano", "Garrafa 2", "Porta", "Rádio 2", "Armário", "Mapa 2",
+    "Quadro", "Extintor", "Cadeira", "Quadro elétrico"
 };
 
 /* Botao A acima do item escolhido, com o nome ao lado (faixa escura atras do texto). */
 static void draw_prompt(uint32_t *fb)
 {
     int sel = game_target();
-    if ((G.scene != SC_CABIN && G.scene != SC_RADIO) || sel < 0) return;   /* botao A tambem na ligacao */
+    if ((G.scene != SC_CABIN && G.scene != SC_RADIO) || sel < 0 || sel >= OB_COUNT) return;
     int x, y, w, h;
-    game_item_rect(sel, &x, &y, &w, &h);
+    if (!game_item_rect(sel, &x, &y, &w, &h)) return;
     const int size = 24, gap = 8, pad = 6, scale = 2;
-    const char *txt = ROTULO[sel];
+    const char *txt = ROTULO[sel] ? ROTULO[sel] : "Objeto";
     int tw = font_width(txt, scale);
     int th = 14 * scale;                         /* altura da fonte (8x14 ampliada) */
     int bh = th > size ? th : size;              /* altura da linha: A e texto */
@@ -341,7 +342,12 @@ static void draw_message(uint32_t *fb)
         return;
     }
     const char *th = game_thought();
-    if (th) { prefixo_revelado(th, shown, sizeof shown); band_text(fb, th, shown, 0xBBBBBB); }
+    if (th) {
+        prefixo_revelado(th, shown, sizeof shown);
+        band_text(fb, th, shown, 0xBBBBBB);
+        if (G.interlude_active)
+            font_draw(fb, SCREEN_W - 132, band_top(th) - 18, "E: continuar", 0xFFFFFF, 1);
+    }
 }
 
 static void blend_rect(uint32_t *fb, int x, int y, int w, int h, uint32_t c, float a)
@@ -421,7 +427,7 @@ static void draw_radio(uint32_t *fb)
 
     if (G.dlg_phase == 1) {
         bool foco_mesa = game_target() >= 0;   /* com um item da mesa escolhido, nenhuma opcao fica em destaque */
-        for (int i = 0; i < s->nopts; i++) {
+        for (int i = 0; i < game_opt_count(s); i++) {
             int oy, oh;
             game_opt_box(i, &oy, &oh);
             bool sel = (i == G.sel) && !foco_mesa;
@@ -503,8 +509,10 @@ void renderer_frame(uint32_t *fb)
     camera_atualiza();
     draw_scene(fb);                       /* cobre a tela inteira (960x540) */
     if (!assets_fundo(G.view, G.luz_apagada)) {   /* vista sem arte: aviso no lugar da cena */
-        char aviso[80];
-        snprintf(aviso, sizeof aviso, "Vista: %s (arte pendente)", G.view == VIEW_ESQ ? "Esquerda" : "Direita");
+        static const char *nomes[VIEW_COUNT] = {"Frente", "Esquerda", "Direita", "Trás"};
+        const char *nome = (G.view >= 0 && G.view < VIEW_COUNT) ? nomes[G.view] : "Desconhecida";
+        char aviso[96];
+        snprintf(aviso, sizeof aviso, "Vista %s: imagem ainda indisponivel", nome);
         font_draw(fb, SCREEN_W / 2 - font_width(aviso, 2) / 2, SCREEN_H / 2, aviso, 0x888888u, 2);
     }
     adapta_luz(fb);

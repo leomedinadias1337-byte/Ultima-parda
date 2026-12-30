@@ -24,6 +24,7 @@ static bool le_raw_embedded(const char *name, uint32_t *dst) {
 }
 #endif
 
+#ifndef SP_XENON
 static bool le_ppm(const char *path, uint32_t *dst) {
     FILE *f = fopen(path, "rb");
     if (!f) return false;
@@ -40,17 +41,38 @@ static bool le_ppm(const char *path, uint32_t *dst) {
     return ok;
 }
 
+static bool le_raw_file(const char *path, uint32_t *dst) {
+    FILE *f = fopen(path, "rb");
+    if (!f) return false;
+    unsigned char *buf = (unsigned char *)malloc((size_t)AW * AH * 3);
+    bool ok = buf && fread(buf, 1, (size_t)AW * AH * 3, f) == (size_t)AW * AH * 3 && fgetc(f) == EOF;
+    fclose(f);
+    if (ok)
+        for (int i = 0; i < AW * AH; i++)
+            dst[i] = 0xFF000000u | ((uint32_t)buf[i * 3] << 16) | ((uint32_t)buf[i * 3 + 1] << 8) | buf[i * 3 + 2];
+    free(buf);
+    return ok;
+}
+#endif
+
 bool anim_load(const char *assets_dir) {
+#ifdef SP_XENON
+    (void)assets_dir;
+#endif
     for (int i = 0; i < AN_COUNT; i++) {
-        char path[512];
         quadros[i] = malloc(sizeof(uint32_t) * AW * AH);
 #ifdef SP_XENON
         char nome[64];
         snprintf(nome, sizeof nome, "anim_%s", NOMES[i]);
         if (!quadros[i] || !le_raw_embedded(nome, quadros[i])) return false;
 #else
+        char path[512];
         snprintf(path, sizeof path, "%s/anim/%s.ppm", assets_dir, NOMES[i]);
-        if (!quadros[i] || !le_ppm(path, quadros[i])) return false;
+        if (!quadros[i]) return false;
+        if (!le_ppm(path, quadros[i])) {
+            snprintf(path, sizeof path, "%s/xenon/anim_%s.rgb", assets_dir, NOMES[i]);
+            if (!le_raw_file(path, quadros[i])) return false;
+        }
 #endif
     }
     return true;

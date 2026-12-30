@@ -14,8 +14,31 @@ static int utf8_next(const char **p)
     return cp;
 }
 
+
+static void join_text(char *dst, size_t cap, const char *left, const char *right)
+{
+    if (!dst || cap == 0) return;
+    size_t used = 0;
+    dst[0] = 0;
+    if (left && left[0]) {
+        used = strlen(left);
+        if (used >= cap) used = cap - 1;
+        memcpy(dst, left, used);
+    }
+    if (right && right[0] && used < cap - 1) {
+        if (used > 0) dst[used++] = ' ';
+        size_t remain = cap - 1 - used;
+        size_t n = strlen(right);
+        if (n > remain) n = remain;
+        memcpy(dst + used, right, n);
+        used += n;
+    }
+    dst[used] = 0;
+}
+
 int font_width(const char *s, int scale)
 {
+    if (!s || scale <= 0) return 0;
     int n = 0;
     const char *p = s;
     while (*p) { utf8_next(&p); n++; }
@@ -24,6 +47,7 @@ int font_width(const char *s, int scale)
 
 void font_draw(uint32_t *fb, int x, int y, const char *s, uint32_t color, int scale)
 {
+    if (!fb || !s || scale <= 0) return;
     const char *p = s;
     int cx = x;
     while (*p) {
@@ -48,6 +72,7 @@ void font_draw(uint32_t *fb, int x, int y, const char *s, uint32_t color, int sc
 /* Quebra o texto em palavras e em '\n'. Devolve o numero de linhas desenhadas. */
 int font_wrap(uint32_t *fb, int x, int y, int maxw, int lh, const char *s, uint32_t color, int scale)
 {
+    if (!fb || !s || scale <= 0 || maxw <= 0 || lh <= 0) return 0;
     int nl = 0;
     const char *p = s;
     while (1) {
@@ -70,8 +95,7 @@ int font_wrap(uint32_t *fb, int x, int y, int maxw, int lh, const char *s, uint3
             memcpy(word, q, wl);
             word[wl] = 0;
             char trial[TEXT_MAX * 2];
-            if (line[0]) snprintf(trial, sizeof trial, "%s %s", line, word);
-            else snprintf(trial, sizeof trial, "%s", word);
+            join_text(trial, sizeof trial, line, word);
             if (line[0] && font_width(trial, scale) > maxw) {
                 font_draw(fb, x, y + nl * lh, line, color, scale);
                 nl++;

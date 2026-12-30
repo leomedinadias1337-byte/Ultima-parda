@@ -68,6 +68,30 @@ static bool load_background(const char *dir, const char *file, uint32_t **dst)
     return *dst != NULL;
 }
 
+/* O pacote-fonte tambem pode trazer apenas os RGB crus usados no Xbox.
+   O leitor desktop aceita esse formato como fallback, sem exigir duplicatas PPM. */
+static bool load_background_raw(const char *dir, const char *file, uint32_t **dst)
+{
+    char path[512];
+    snprintf(path, sizeof path, "%s/%s", dir, file);
+    FILE *f = fopen(path, "rb");
+    if (!f) return false;
+    size_t n = (size_t)SCENE_W * (size_t)SCENE_H;
+    uint8_t *raw = (uint8_t *)malloc(n * 3);
+    bool ok = raw && fread(raw, 1, n * 3, f) == n * 3 && fgetc(f) == EOF;
+    fclose(f);
+    if (!ok) { free(raw); return false; }
+    *dst = rgb_para_argb(raw, n);
+    free(raw);
+    return *dst != NULL;
+}
+
+static bool load_background_any(const char *dir, const char *ppm, const char *raw, uint32_t **dst)
+{
+    if (load_background(dir, ppm, dst)) return true;
+    return load_background_raw(dir, raw, dst);
+}
+
 static bool load_sprite(const char *dir, const char *name, Sprite *sp)
 {
     char path[512];
@@ -89,6 +113,7 @@ static bool load_sprite(const char *dir, const char *name, Sprite *sp)
 bool assets_load(const char *dir)
 {
 #ifdef SP_XENON
+    (void)dir;
     if (!load_background("cabine", &bg_clara)) return false;
     if (!load_background("cabine_escuro", &bg_escura)) return false;
     /* vistas laterais: opcionais. Sem o bloco, a tela mostra o aviso de arte pendente. */
@@ -103,8 +128,8 @@ bool assets_load(const char *dir)
     for (int i = 0; i < AS_COUNT; i++)
         if (!load_sprite_embedded(sprite_names[i], &sprites[i])) return false;
 #else
-    if (!load_background(dir, "cabine.ppm", &bg_clara)) return false;
-    if (!load_background(dir, "cabine_escuro.ppm", &bg_escura)) return false;
+    if (!load_background_any(dir, "cabine.ppm", "xenon/cabine.rgb", &bg_clara)) return false;
+    if (!load_background_any(dir, "cabine_escuro.ppm", "xenon/cabine_escuro.rgb", &bg_escura)) return false;
     /* vistas laterais: opcionais. Sem o arquivo, a tela mostra a aviso de arte pendente. */
     static const char *ARQ[3][2] = {{"views/esq_clara.ppm", "views/esq_escura.ppm"},
                                     {"views/dir_clara.ppm", "views/dir_escura.ppm"},
@@ -112,7 +137,12 @@ bool assets_load(const char *dir)
     for (int v = 0; v < 3; v++)
         for (int e = 0; e < 2; e++) {
             bg_vista[v][e] = NULL;
-            load_background(dir, ARQ[v][e], &bg_vista[v][e]);
+            char raw_path[96];
+            const char *stem = ARQ[v][e] + 6; /* remove "views/" */
+            size_t stem_len = strlen(stem);
+            if (stem_len >= 4) stem_len -= 4; /* remove ".ppm" */
+            snprintf(raw_path, sizeof raw_path, "xenon/views/%.*s.rgb", (int)stem_len, stem);
+            load_background_any(dir, ARQ[v][e], raw_path, &bg_vista[v][e]);
         }
     for (int i = 0; i < AS_COUNT; i++)
         if (!load_sprite(dir, sprite_names[i], &sprites[i])) return false;

@@ -1,65 +1,80 @@
-# SINAL PERDIDO (versão C, PC/Linux)
+# SINAL PERDIDO — revisão v39 (Mara e Cris)
 
-Jogo de terror de rádio. Você é o atendente da central de emergência de Serra Alta,
-numa cabine de rádio, de madrugada. Toda a ajuda é feita PELO RÁDIO. A cena da cabine
-é 2D (imagem de fundo) e os itens ficam nas posições da imagem.
+Jogo narrativo de suspense por rádio. A campanha acompanha Mara, apresentadora da Rádio Horizonte 98.7, e Cris, sua operadora, durante uma madrugada em Santa Aurora. Mara permanece na cabine: todo o atendimento acontece por ligações, escolhas e consulta aos recursos já existentes.
 
-## Compilar e rodar
+A arte/cenário da cabine desta base foi preservada. Esta revisão não substitui o fundo por uma nova cabine de Mara.
 
-    make            # compila build/sinal_perdido (precisa de libX11-dev)
+## Compilar e testar no PC/Linux
+
+    make
     ./build/sinal_perdido
-    make test       # testes de lógica + capturas em build/*.ppm
+    make test
     make clean
 
-Dependências: gcc, make, libx11-dev.
+Dependências desktop: gcc, make e libX11-dev.
 
 ## Controles
 
 | Tecla | Ação |
 |---|---|
-| cima / baixo | escolher o item (borda branca) |
-| esquerda / direita | girar a cabeça para os lados (não há cidade para andar) |
-| E (ou botão A, no ícone da tela) | usar o item selecionado |
-| M | abrir o mapa da cidade |
-| setas, 1 2 3 4 | escolher opção no rádio |
-| Enter / E | confirmar |
-| Esc | fechar mapa, rádio ou carta |
-| clique | escolher opção no rádio ou ir a um local no mapa |
+| cima / baixo | escolher item ou alternativa |
+| esquerda / direita | alternar a vista da cabine |
+| E / Enter | interagir, avançar falas e confirmar escolhas |
+| 1 / 2 / 3 | selecionar uma alternativa no rádio |
+| M | abrir/fechar o mapa de referência |
+| Esc | fechar mapa ou leitura |
+| clique | selecionar item ou alternativa |
 
-## Itens usáveis (com borda branca quando a mira está sobre eles)
+Durante uma etapa, a terceira alternativa é **Consultar Cris**. Ela oferece uma orientação uma única vez naquela etapa; depois, o jogador precisa escolher uma resposta. Consultar Cris não consome a decisão nem apaga o tempo restante.
 
-- Rádio HF: abre a caixa de texto do rádio.
-- Mapa da cidade (na parede): abre o mapa.
-- Caderno: mostra a cartilha de emergência.
-- Carta (no chão, sob a porta): pega a mensagem do Remetente.
+Entre os casos, Mara e Cris conversam na cabine. Cada interlúdio tem dez falas, permanece por cerca de 80 segundos se o jogador não avançar manualmente e impede que a chamada seguinte comece no meio da conversa. Pressione E para completar/avançar a fala.
 
-Os recursos ficam em `assets/`: `cabine.ppm` (cena), `sprites/*.rgba` (itens, normal e com
-borda branca) e `sprites/btn_a.rgba` (ícone do botão A). Gerados por
-`tools/make_scene_assets.py` a partir das imagens enviadas. Os itens recebem a luz da cena
-(ganho calculado a partir da região do fundo) e uma sombra suave sobre a mesa.
-Rode o jogo a partir da raiz do projeto (ele lê `assets/`).
+## Campanha incluída
+
+A campanha contém dez ocorrências e uma chamada final, com 3–4 etapas por caso:
+
+1. Arquivo Municipal — Rafael encontra a fita ARQUIVO 04.
+2. Terminal Rodoviário — Daniel recebe anúncios falsos.
+3. Cinema Municipal — Júlia encontra uma mensagem que não deveria existir.
+4. Estufa Municipal — Bela encontra um crachá de manutenção de transmissão.
+5. Farol — Artur recebe uma transmissão antiga.
+6. Depósito de Gravações — Dora encontra a ligação interrompida de dezessete anos antes.
+7. Estacionamento do Mercado — Caio pede uma chave de fenda para forçar um carro; Cris orienta uma saída segura, sem ensinar arrombamento.
+8. Planetário — Lucas encontra o registro CENTRAL_04.
+9. Pedágio da Rodovia — Sérgio encontra uma van e o sistema de restauração de frequência.
+10. Hospital Desativado — Miguel encontra os registros de Helena e Álvaro.
+11. Linha Interna — Augusto Neri, o Restaurador, confronta Mara e Cris.
+
+As conversas entre as ocorrências desenvolvem o mistério de ARQUIVO 04 e a ligação de Cris com Helena e Álvaro. O resultado das escolhas determina um dos três finais: **Verdade Restaurada**, **Verdade Incompleta** ou **Sinal Perdido**.
+
+## Recursos existentes usados pela campanha
+
+- Rádio: ligações, diálogos, alternativas, cronômetros e reações individuais.
+- Caderno: cartilha ampliada com orientações de emergência, comunicação, segurança e consulta.
+- Mapa: referência visual; não há navegação nem exploração pelo jogador.
+- Cartas e objetos da cabine: permanecem no sistema já existente.
+- Cris: pode ser consultada em cada etapa, usando seus conhecimentos, lembranças e o caderno. Ela pode não saber uma resposta.
+
+Mara não sai da cabine e não controla os personagens que ligam. A campanha não cria minijogos externos, inventário, câmeras ou controles de exploração. Os arquivos JSON antigos em `data/dialogos/` continuam no pacote como material legado, mas não são carregados pela campanha nova.
 
 ## Estrutura
 
-    src/main.c                 ponto de entrada (janela ou --snapshot)
-    src/engine/engine.h        tipos e API do motor
-    src/engine/game.c          lógica: casos, rádio, mapa, cartas, vidas
-    src/engine/renderer.c      raycasting 3D da cabine, sprites, interface
-    src/engine/font.c          fonte bitmap com acentos (Latin-1)
-    src/engine/font_data.c     glifos gerados
-    src/engine/assets.c        carrega assets/ do disco
-    src/platform/platform_x11.c janela X11 e entrada
-    tests/test_game.c          testes de lógica
-    tools/make_scene_assets.py gera assets/ (cena e sprites)
+    src/engine/game.c       campanha, diálogos, decisões, consultas e interlúdios
+    src/engine/engine.h     estruturas da campanha e estado do jogo
+    src/engine/renderer.c   interface e alternativas visíveis
+    src/engine/assets.c     carregamento de fundos e sprites
+    src/engine/anim.c       carregamento de animações
+    src/engine/font.c       fonte bitmap e proteções de texto
+    src/engine/assets_xenon.c recursos embutidos para Xbox 360
+    tests/test_game.c       regressões, campanha, consulta e finais
+    docs/TRAMA.md           premissa e revelações
+    docs/CASOS.md           lista e estrutura dos atendimentos
+    docs/CORRECOES_V39.md   correção da vista traseira e testes
 
-## Limitações conhecidas
+## Recursos de imagem e tamanho
 
-- Sem menu principal (o jogo começa direto na cabine).
-- 6 casos (meta do projeto: 40+). Sem trama investigativa e sem finais.
-- 10 locais no mapa (meta: 25 a 36).
-- Sem som.
-- Vistas esquerda, direita e trás existem como PROVISÓRIAS (tools/make_views_placeholder.py gera blocos de cor). Trocar pela arte final em assets/views/ com os mesmos nomes.
-- Vista de cima e de baixo e a mesa de perto ainda não foram feitas.
-- A carta não cai sob a porta (a porta não aparece nesta imagem); ela aparece sobre a mesa.
-- Não há versão Xbox 360 nesta build (o toolchain é outro).
-- A janela X11 não foi aberta em teste automatizado; os testes e as capturas usam o motor sem janela.
+O pacote inclui fundos e animações RGB brutos em `assets/xenon/`. O carregador desktop tenta PPM e usa os RGB como fallback quando os PPMs não estão presentes. Isso evita manter cópias grandes dos mesmos fundos.
+
+## Xbox 360
+
+O `Makefile.xenon` e os recursos embutidos da plataforma Xbox foram preservados. O código não foi compilado como binário Xbox nesta sessão porque o toolchain `xenon-gcc`/`DEVKITXENON` não está disponível no ambiente. A campanha, as correções e os testes foram compilados e testados na versão desktop/X11.
