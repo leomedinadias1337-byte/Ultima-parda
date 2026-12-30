@@ -23,7 +23,7 @@ static uint32_t *rgb_para_argb(const uint8_t *raw, size_t n)
     return out;
 }
 
-#ifdef SP_XENON
+#if defined(SP_XENON) || defined(SP_ANDROID)
 const uint8_t *embedded_blob(const char *name, size_t *len);
 
 static bool load_background(const char *name, uint32_t **dst)
@@ -88,7 +88,7 @@ static bool load_sprite(const char *dir, const char *name, Sprite *sp)
 
 bool assets_load(const char *dir)
 {
-#ifdef SP_XENON
+#if defined(SP_XENON) || defined(SP_ANDROID)
     if (!load_background("cabine", &bg_clara)) return false;
     if (!load_background("cabine_escuro", &bg_escura)) return false;
     /* vistas laterais: opcionais. Sem o bloco, a tela mostra o aviso de arte pendente. */

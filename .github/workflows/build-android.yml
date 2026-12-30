@@ -1,0 +1,44 @@
+name: build-sinal-perdido-android
+on:
+  push:
+    branches: [sinal-perdido-android]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar NDK r26d
+        uses: nttld/setup-ndk@v1
+        id: ndk
+        with:
+          ndk-version: r26d
+          local-cache: true
+      - name: Preparar chave de depuracao
+        run: |
+          keytool -genkeypair -v -keystore build-debug.keystore -storepass android -keypass android \
+            -alias debug -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Sinal Perdido" -noprompt
+      - name: Compilar APK
+        env:
+          NDK: ${{ steps.ndk.outputs.ndk-path }}
+          KEYSTORE: build-debug.keystore
+        run: |
+          make -f Makefile.android NDK="$NDK" KEYSTORE=build-debug.keystore
+          ls -l build/android/sinal_perdido.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SinalPerdido-Android
+          path: build/android/sinal_perdido.apk
+          if-no-files-found: error
+      - name: Guardar APK no ramo binario-sinal-perdido-android
+        run: |
+          cp build/android/sinal_perdido.apk sinal_perdido.apk
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git switch --orphan binario-sinal-perdido-android
+          git rm -r --cached -q --ignore-unmatch .
+          git add -f sinal_perdido.apk
+          git commit -q -m "sinal_perdido.apk"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" binario-sinal-perdido-android
