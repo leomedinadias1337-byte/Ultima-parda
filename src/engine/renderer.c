@@ -55,6 +55,7 @@ static void compute_light(int ob, const Sprite *sp)
     int x, y, w, h;
     game_item_rect(ob, &x, &y, &w, &h);
     const uint32_t *bg = assets_background();
+    if (!bg) { light_gain[ob][0] = light_gain[ob][1] = light_gain[ob][2] = 1.0f; return; }
     double br = 0, bgc = 0, bb = 0; int nbg = 0;
     for (int yy = y; yy < y + h; yy++) {
         int sy = yy - SCENE_Y;

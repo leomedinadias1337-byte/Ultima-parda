@@ -125,6 +125,7 @@ bool assets_load(const char *dir)
             bg_vista[v][e] = NULL;
             load_background(ARQ_X[v][e], &bg_vista[v][e]);
         }
+    background = bg_clara;   /* sem isto, assets_background() era NULL no Xbox e a luz travava em endereco 0 */
     for (int i = 0; i < AS_COUNT; i++)
         if (!load_sprite_embedded(sprite_names[i], &sprites[i])) return false;
 #else
