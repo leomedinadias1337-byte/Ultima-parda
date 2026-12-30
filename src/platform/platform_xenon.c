@@ -92,6 +92,8 @@ static void present(const uint32_t *px)
         for (int x = 0; x < dw; x++) scanout[base + (xtile[x] ^ flip)] = line[x];
     }
     memdcbst(scanout, (size_t)pad_w * (size_t)dh * 4u);
+    /* barreira: o video so pode ler o quadro depois que as linhas saem do cache (faixa com lixo no mapa) */
+    __asm__ volatile("sync" ::: "memory");
 }
 
 /* ---------- audio ----------
