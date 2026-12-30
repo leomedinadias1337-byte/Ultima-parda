@@ -1,7 +1,7 @@
-name: build-sinal-perdido-c-v38-xbox
+name: build-sinal-perdido-c-v39-xbox
 on:
   push:
-    branches: [sinal-perdido-c-v38-xbox]
+    branches: [sinal-perdido-c-v39-xbox]
   workflow_dispatch:
 permissions:
   contents: write
@@ -16,15 +16,15 @@ jobs:
         run: cp build/xenon/sinal_perdido.elf32 xenon.elf
       - uses: actions/upload-artifact@v4
         with:
-          name: SinalPerdido-C-v38-Xbox360
+          name: SinalPerdido-C-v39-Xbox360
           path: xenon.elf
           if-no-files-found: error
-      - name: Guardar xenon.elf no ramo binario-sinal-perdido-c-v38-xbox
+      - name: Guardar xenon.elf no ramo binario-sinal-perdido-c-v39-xbox
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git switch --orphan binario-sinal-perdido-c-v38-xbox
+          git switch --orphan binario-sinal-perdido-c-v39-xbox
           git rm -r --cached -q --ignore-unmatch .
           git add -f xenon.elf
           git commit -q -m "xenon.elf"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" binario-sinal-perdido-c-v38-xbox
+          git push -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" binario-sinal-perdido-c-v39-xbox

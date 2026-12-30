@@ -165,7 +165,13 @@ static void blit_sprite(uint32_t *fb, const Sprite *sp, int x, int y, int w, con
     }
 }
 
-/* Olhos se adaptando: ao acender a luz, o quadro fica muito claro (com brilho nas altas luzes) e cai rapido. */
+/* Olhos se adaptando: ao acender a luz, o quadro fica muito claro (com brilho nas altas luzes) e cai rapido.
+   Cada canal e uma funcao so do valor (0..255) e do ganho k. Por isso o ganho vira uma tabela de 256
+   entradas, recalculada so quando k muda de forma visivel (quantizado em 1/64). Antes, a conta de float
+   rodava em todos os pixels a cada quadro, e com a luz acesa isso acontecia para sempre. */
+static uint8_t lut_luz[256];
+static int lut_luz_q = -1;
+
 static void adapta_luz(uint32_t *fb)
 {
     if (G.luz_apagada) return;
@@ -173,14 +179,21 @@ static void adapta_luz(uint32_t *fb)
     /* luz acesa: base mais clara (1.18) + bloom que se desfaz ao adaptar a vista */
     float k = 1.18f + 0.9f * expf(-dt * 2.2f);
     if (k < 1.01f) return;
+    int q = (int)(k * 64.0f + 0.5f);
+    if (q != lut_luz_q) {
+        lut_luz_q = q;
+        float kq = (float)q / 64.0f;
+        for (int v = 0; v < 256; v++) {
+            float x = (float)v;
+            float y = x * kq + (x > 170.0f ? (x - 170.0f) * 0.5f * (kq - 1.0f) : 0.0f);
+            lut_luz[v] = (uint8_t)(y > 255.0f ? 255 : (y < 0.0f ? 0 : (int)y));
+        }
+    }
     for (int i = 0; i < SCREEN_W * SCREEN_H; i++) {
         uint32_t c = fb[i];
-        float ch[3] = {(float)((c >> 16) & 255), (float)((c >> 8) & 255), (float)(c & 255)};
-        for (int j = 0; j < 3; j++) {
-            float v = ch[j] * k + (ch[j] > 170.0f ? (ch[j] - 170.0f) * 0.5f * (k - 1.0f) : 0.0f);
-            ch[j] = v > 255.0f ? 255.0f : v;
-        }
-        fb[i] = 0xFF000000u | ((uint32_t)ch[0] << 16) | ((uint32_t)ch[1] << 8) | (uint32_t)ch[2];
+        fb[i] = 0xFF000000u | ((uint32_t)lut_luz[(c >> 16) & 255] << 16)
+                            | ((uint32_t)lut_luz[(c >> 8) & 255] << 8)
+                            | (uint32_t)lut_luz[c & 255];
     }
 }
 
